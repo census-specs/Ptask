@@ -1,12 +1,14 @@
 /* Ptask — service worker
    - pré-charge l'application pour un usage 100 % hors ligne
+   - ne supprime QUE ses propres caches (« ptask-… ») : sans danger si tes autres apps sont sur le même domaine
    - réseau d'abord (tu reçois toujours la dernière version), cache en secours
    Pour forcer une mise à jour chez tous les utilisateurs : change le numéro de VERSION. */
-const VERSION = "ptask-v1.2";
+const VERSION = "ptask-v1.3.1";
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
-  "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/favicon.svg"
+  "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/favicon.svg",
+  "vendor/supabase.js"
 ];
 
 self.addEventListener("install", e => {
@@ -16,7 +18,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith("ptask-") && k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

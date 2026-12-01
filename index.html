@@ -88,6 +88,7 @@
     box-shadow:var(--shadow-1); flex-shrink:0;
   }
   .topbar h1{font-size:1.3rem; font-weight:700; margin:0; letter-spacing:-.3px;}
+  #syncState{text-transform:none; opacity:.85;}
   .topbar .date{font-size:.78rem; color:var(--on-surface-variant); margin-top:1px; text-transform:capitalize;}
   .topbar .spacer{flex:1;}
   .icon-btn{
@@ -404,7 +405,10 @@
   .subtask-row .scheck svg{width:11px; height:11px;}
   .subtask-row span{flex:1; font-size:.88rem;}
   .subtask-row.done span{text-decoration:line-through; color:var(--on-surface-variant);}
-  .subtask-row .del{color:var(--on-surface-variant); padding:4px;}
+  .subtask-row .del{color:var(--on-surface-variant); padding:8px; border-radius:10px;}
+  .subtask-row .del:active{background:var(--surface-container-high);}
+  .sub-title{cursor:text; word-break:break-word;}
+  .sub-edit{flex:1; min-width:0; border:1.5px solid var(--primary); border-radius:10px; padding:7px 10px; font-size:.88rem; background:var(--surface-container-lowest); outline:none;}
   .subtask-row .del svg{width:16px; height:16px;}
   .add-sub{display:flex; gap:8px;}
   .btn{width:100%; height:50px; border-radius:16px; font-size:.95rem; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; transition:transform .15s, opacity .2s;}
@@ -526,7 +530,7 @@
       </div>
       <div>
         <h1 id="greeting">Bonjour 👋</h1>
-        <div class="date" id="todayDate"></div>
+        <div class="date"><span id="todayDate"></span><span id="syncState"></span></div>
       </div>
       <div class="spacer"></div>
       <button class="icon-btn" data-action="toggle-search" id="searchBtn" aria-label="Rechercher">
@@ -569,6 +573,7 @@
   </div>
 </div>
 
+<script src="vendor/supabase.js"></script>
 <script>
 "use strict";
 /* ================= Plateforme (iOS : barre du bas façon Apple, uniquement en mode app) ================= */
@@ -666,6 +671,7 @@ const I = {
   upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V5M7.5 8.5 12 4l4.5 4.5"/><path d="M5 19h14"/></svg>',
   broom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 20 10M13 7 5 15l4 4 8-8"/><path d="M8 12l4 4"/></svg>',
   reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10a8 8 0 1 1 1.6 7"/><path d="M4 5v5h5"/></svg>',
+  cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.9 9.6 4.45 4.45 0 0 1 17.5 18.5z"/></svg>',
   user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
   tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8" cy="8" r="1.3" fill="currentColor" stroke="none"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.12 2.12 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg>'
@@ -778,7 +784,7 @@ function load(){
   try { const r = localStorage.getItem("ptask"); if (r) raw = JSON.parse(r); } catch(e){}
   if (raw && typeof raw === "object"){
     const c = cleanState(raw), n = new Date();
-    c.account = (raw.account && typeof raw.account === "object") ? raw.account : null;
+    { const a = (raw.account && typeof raw.account === "object") ? Object.assign({}, raw.account) : null; if (a) delete a.password; c.account = a; }
     c.username = String(raw.username || "").slice(0, 60);
     c.onboarded = !!raw.onboarded;
     c.lastBackup = okDate(raw.lastBackup) ? raw.lastBackup : null;
@@ -790,9 +796,10 @@ function load(){
     c.calSel = okDate(raw.calSel) ? raw.calSel : today();
     S = c; return;
   }
+  try { localStorage.removeItem("ptask-sync"); } catch(e){}   // données locales absentes : on repart d'une synchro propre (jamais de suppression dans le cloud)
   S = seed(); save();
 }
-function save(){ try { localStorage.setItem("ptask", JSON.stringify(S)); } catch(e){} }
+function save(){ try { localStorage.setItem("ptask", JSON.stringify(S)); } catch(e){} scheduleAutoSync(); }
 
 /* ================= Couleur dynamique ================= */
 function hexToHsl(hex){
@@ -990,7 +997,8 @@ function taskHTML(x, i, o){
   const subs = x.subtasks.map(s => `
         <div class="subtask-row ${s.done ? "done" : ""}">
           <button class="scheck" data-action="toggle-sub" data-tid="${x.id}" data-sid="${s.id}" aria-label="Sous-tâche">${I.check}</button>
-          <span>${esc(s.title)}</span>
+          <span class="sub-title" data-action="edit-sub" data-tid="${x.id}" data-sid="${s.id}">${esc(s.title)}</span>
+          <button class="del" data-action="edit-sub" data-tid="${x.id}" data-sid="${s.id}" aria-label="Modifier la sous-tâche">${I.edit}</button>
           <button class="del" data-action="del-sub-inline" data-tid="${x.id}" data-sid="${s.id}" aria-label="Supprimer">${I.trash}</button>
         </div>`).join("");
   return `
@@ -1353,6 +1361,7 @@ function openSheet(html, keep){
 }
 let authOpen = false, TD = null;
 function closeSheet(){
+  if (SY.blocked) return;
   TD = null;
   if (authOpen){ authOpen = false; $("#onboard").classList.add("open"); }
   sheet.classList.remove("open"); scrim.classList.remove("open"); sheet.onclick = null;
@@ -1379,6 +1388,7 @@ function loadHint(){
   h.innerHTML = `${st === "over" ? I.alert : I.check} ${fmtDate(x.due)} : ${n} tâche${n > 1 ? "s" : ""}${m ? " · " + fmtDur(m) : ""} — ${txt}`;
 }
 function renderTaskSheet(keep){
+  commitActiveSubEdit();
   const x = TD.t, isNew = TD.isNew;
   const grp = `<button class="gchip ${!x.groupId ? "on" : ""}" data-tsel="group" data-id="">Aucun</button>` + S.groups.map(g => `
     <button class="gchip ${x.groupId === g.id ? "on" : ""}" data-tsel="group" data-id="${g.id}"
@@ -1389,7 +1399,8 @@ function renderTaskSheet(keep){
   const subs = x.subtasks.map(s => `
     <div class="subtask-row ${s.done ? "done" : ""}">
       <button class="scheck" data-tsel="sub" data-id="${s.id}" aria-label="Sous-tâche">${I.check}</button>
-      <span>${esc(s.title)}</span>
+      <span class="sub-title" data-tsel="edit-sub" data-id="${s.id}">${esc(s.title)}</span>
+      <button class="del" data-tsel="edit-sub" data-id="${s.id}" aria-label="Modifier la sous-tâche">${I.edit}</button>
       <button class="del" data-tsel="del-sub" data-id="${s.id}" aria-label="Supprimer">${I.trash}</button>
     </div>`).join("");
   openSheet(`
@@ -1432,8 +1443,10 @@ function renderTaskSheet(keep){
   $("#f-remind").addEventListener("change", e => { x.remind = e.target.value || null; x.notified = null; });
   $("#f-newsub").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); addSubFromSheet(); } });
   sheet.onclick = e => {
+    if (!e.target.closest(".sub-edit")) commitActiveSubEdit();
     const el = e.target.closest("[data-tsel]"); if (!el) return;
     const a = el.dataset.tsel, v = el.dataset.id;
+    if (a === "edit-sub"){ const row = el.closest(".subtask-row"); startSubEdit(row && row.querySelector(".sub-title"), "sheet", null, v); e.stopPropagation(); return; }
     if (a === "group"){ x.groupId = v || null; renderTaskSheet(true); }
     else if (a === "goal"){ x.goalId = v || null; renderTaskSheet(true); }
     else if (a === "prio"){ x.priority = +v; sheet.querySelectorAll("[data-tsel=prio]").forEach(b => b.classList.toggle("on", +b.dataset.id === x.priority)); }
@@ -1464,6 +1477,36 @@ function renderTaskSheet(keep){
     }
   };
 }
+/* ---- modification du titre d'une sous-tâche (carte ou fiche), cochée ou non ---- */
+function startSubEdit(span, scope, tid, sid){
+  if (!span || span.tagName !== "SPAN") return;
+  commitActiveSubEdit();
+  const inp = document.createElement("input");
+  inp.type = "text"; inp.className = "sub-edit"; inp.maxLength = 200; inp.value = span.textContent;
+  inp.dataset.old = span.textContent; inp.dataset.scope = scope; inp.dataset.sid = sid; if (tid) inp.dataset.tid = tid;
+  inp.setAttribute("aria-label", "Titre de la sous-tâche");
+  span.replaceWith(inp); inp.focus(); inp.select();
+}
+function commitSubEdit(inp){
+  if (!inp || !inp.isConnected) return;
+  const old = inp.dataset.old, v = inp.value.trim().slice(0, 200), cancel = inp.dataset.cancel === "1", scope = inp.dataset.scope, sid = inp.dataset.sid, tid = inp.dataset.tid;
+  let title = old;
+  if (!cancel){
+    if (!v) toast("Le titre ne peut pas être vide ✏️");
+    else if (v !== old){
+      if (scope === "sheet"){ const s = TD && TD.t.subtasks.find(s => s.id === sid); if (s){ s.title = v; title = v; } }
+      else { const x = S.tasks.find(t => t.id === tid), s = x && x.subtasks.find(s => s.id === sid); if (s){ s.title = v; title = v; save(); } }
+    }
+  }
+  const span = document.createElement("span");
+  span.className = "sub-title"; span.textContent = title; span.dataset.id = sid;
+  if (scope === "sheet") span.dataset.tsel = "edit-sub"; else { span.dataset.action = "edit-sub"; span.dataset.tid = tid; span.dataset.sid = sid; }
+  inp.replaceWith(span);
+}
+function commitActiveSubEdit(){
+  const ae = document.activeElement;
+  if (ae && ae.classList && ae.classList.contains("sub-edit")) commitSubEdit(ae);
+}
 function addSubFromSheet(){
   const inp = $("#f-newsub"), v = inp.value.trim(); if (!v) return;
   TD.t.subtasks.push({ id:uid(), title:v, done:false });
@@ -1472,6 +1515,7 @@ function addSubFromSheet(){
 }
 function saveTaskSheet(){
   if (!TD) return;
+  commitActiveSubEdit();
   const x = TD.t, isNew = TD.isNew;
   if (!x.title.trim()){ toast("Donne un titre à ta tâche ✏️"); return; }
   x.title = x.title.trim();
@@ -1835,24 +1879,13 @@ function openSettings(keep){
         <div class="tx"><div class="t1">Réinitialiser</div><div class="t2">Effacer toutes les données locales</div></div>
       </div>
       <div class="divider"></div>
-      <div class="account-card" data-ssel="edit-profile" style="cursor:pointer">
-        <div class="avatar sm">${initials(accountName()) || "?"}</div>
-        <div class="tx" style="flex:1">
-          <div class="t1" style="font-weight:700">${esc(accountName() || "Utilisateur local")}</div>
-          ${S.account
-            ? `<div class="t2" style="font-size:.74rem;color:var(--on-surface-variant)">@${esc(S.account.username)} · ${esc(S.account.email)}</div>
-               ${S.account.phone ? `<div class="t2" style="font-size:.74rem;color:var(--on-surface-variant)">${esc(S.account.phone)}</div>` : ""}`
-            : `<div class="t2" style="font-size:.74rem;color:var(--on-surface-variant)">Compte local · touche pour compléter ton profil</div>`}
-        </div>
-        <span class="chev">${I.chevR}</span>
-      </div>
-      <button class="btn btn-tonal btn-sm" data-ssel="signin" style="margin-top:12px">${I.user} Se connecter / Créer un compte</button>
+      ${accountBlock()}
     `, keep);
   sheet.onclick = e => {
     const el = e.target.closest("[data-ssel]"); if (!el) return;
     const a = el.dataset.ssel, v = el.dataset.id;
     if (a === "groups") openGroupSheet();
-    else if (a === "edit-profile") openProfileSheet();
+    else if (a === "edit-profile") (SBUSER ? openProfileSheet() : openNameSheet());
     else if (a === "theme"){ S.theme = v; applyPalette(); render(); openSettings(true); }
     else if (a === "seed"){ S.seed = v; applyPalette(); save(); openSettings(true); }
     else if (a === "notif"){ toggleNotif(); openSettings(true); }
@@ -1863,7 +1896,9 @@ function openSettings(keep){
     else if (a === "import") $("#importFile").click();
     else if (a === "clean"){ cleanOldDone(); openSettings(true); }
     else if (a === "reset") openResetConfirm();
-    else if (a === "signin") S.account ? openLogin() : openRegister();
+    else if (a === "signin") openLogin();
+    else if (a === "sync-now") syncNow(true);
+    else if (a === "signout") openSignOut();
   };
 }
 $("#importFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) importData(f); });
@@ -1876,7 +1911,7 @@ function openResetConfirm(){
       <h2>Réinitialiser ?</h2>
       <p style="font-size:.9rem; line-height:1.6; color:var(--on-surface-variant); margin:0 0 18px">
         Toutes tes données locales seront effacées : tâches, habitudes, objectifs, groupes, bilans
-        et ton compte local. Pense à exporter une sauvegarde avant. Cette action est <b style="color:var(--error)">irréversible</b>.</p>
+        et ton compte local.${SBUSER ? " <b>Comme tu es connecté, tes données synchronisées sur ton compte seront aussi effacées.</b>" : ""} Pense à exporter une sauvegarde avant. Cette action est <b style="color:var(--error)">irréversible</b>.</p>
       <div style="display:flex; gap:10px">
         <button class="btn btn-tonal" id="rc-cancel" style="flex:1">Annuler</button>
         <button class="btn" id="rc-next" style="flex:1; background:var(--error); color:#fff">Continuer</button>
@@ -1940,7 +1975,14 @@ function dayTick(){
   }
 }
 
-/* ================= Profil & comptes (local pour le moment — sera relié à Supabase) ================= */
+/* ================= Supabase : compte (e-mail + confirmation) et synchronisation ================= */
+const SB_URL = "https://vwdnyrhijnoujbcwntcc.supabase.co";
+const SB_KEY = "sb_publishable_jOE6eetZdvE4IACTtbZhIQ_Sguuf4EJ";   // clé publique : la sécurité repose sur les règles RLS du schéma « ptask »
+const HASH_TYPE = (location.hash.match(/type=(\w+)/) || [])[1] || "";
+const HASH_ERR = /error_code=(\w+)/.test(location.hash) ? RegExp.$1 : "";
+let sb = null, SBUSER = null, SYS = null;
+const SY = { running:false, again:false, blocked:false, status:"off", err:"", timer:null, st:null };
+
 const initials = n => (n || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
 const okEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 function accountName(){
@@ -1948,32 +1990,286 @@ function accountName(){
   if (a && (a.firstName || a.lastName)) return `${a.firstName || ""} ${a.lastName || ""}`.trim();
   return S.username || "";
 }
-function openProfileSheet(){
-  const a = S.account || { firstName:"", lastName:"", username:S.username || "", email:"", phone:"" };
-  openSheet(`
-    <div class="handle"></div>
-    <h2>Mon profil</h2>
-    <div class="field"><label>PRÉNOM</label><input type="text" id="p-first" value="${esc(a.firstName)}" placeholder="Prénom"></div>
-    <div class="field"><label>NOM</label><input type="text" id="p-last" value="${esc(a.lastName)}" placeholder="Nom"></div>
-    <div class="field"><label>NOM D'UTILISATEUR</label><input type="text" id="p-user" value="${esc(a.username)}" placeholder="ex : pierre_m"></div>
-    <div class="field"><label>E-MAIL</label><input type="email" id="p-email" value="${esc(a.email)}" placeholder="pierre@exemple.com"></div>
-    <div class="field"><label>TÉLÉPHONE</label><input type="tel" id="p-phone" value="${esc(a.phone)}" placeholder="+237 6 00 00 00 00"></div>
-    <button class="btn btn-filled" id="p-save">Enregistrer</button>
-  `);
-  $("#p-save").addEventListener("click", () => {
-    const v = id => $(id).value.trim();
-    const username = v("#p-user"), email = v("#p-email");
-    if (!username){ toast("Le nom d'utilisateur est requis ✏️"); return; }
-    if (email && !okEmail(email)){ toast("Adresse e-mail invalide ✏️"); return; }
-    S.account = Object.assign({}, S.account || {}, { firstName:v("#p-first"), lastName:v("#p-last"), username, email, phone:v("#p-phone") });
-    S.username = username; save(); closeSheet(); render(); toast("Profil mis à jour ✅");
+const redirectUrl = () => /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/index\.html$/, "") : undefined;
+function authErr(e){
+  const m = String((e && e.message) || e || "");
+  if (/invalid login/i.test(m)) return "E-mail ou mot de passe incorrect";
+  if (/not confirmed/i.test(m)) return "E-mail pas encore confirmé : ouvre le lien reçu par mail";
+  if (/rate limit|too many|seconds/i.test(m)) return "Trop de tentatives : réessaie dans quelques minutes";
+  if (/network|fetch|failed to/i.test(m)) return "Pas de connexion internet";
+  if (/at least|weak|short/i.test(m)) return "Mot de passe trop faible (6 caractères minimum)";
+  return m;
+}
+function sbReady(){
+  if (!sb){ toast("Connexion indisponible : bibliothèque non chargée"); return false; }
+  if (!navigator.onLine){ toast("Pas de connexion internet"); return false; }
+  return true;
+}
+
+/* ---- correspondance application ⇄ tables Supabase ---- */
+const L = (s, n) => String(s == null ? "" : s).slice(0, n);
+const nz = v => (v === undefined || v === "" ? null : v);
+const sortObj = o => { const r = {}; Object.keys(o || {}).sort().forEach(k => { r[k] = o[k]; }); return r; };
+const TBL = ["groups", "goals", "tasks", "habits", "reviews", "settings"];
+const PK = { groups:"id", goals:"id", tasks:"id", habits:"id", reviews:"day", settings:"user_id" };
+const ROW = {
+  groups:   e => ({ id:e.id, name:L(e.name, 60), color:e.color }),
+  goals:    e => ({ id:e.id, name:L(e.name, 80), color:e.color, icon:L(e.icon, 24), due:nz(e.due) }),
+  tasks:    e => ({ id:e.id, title:L(e.title, 200), notes:L(e.notes, 2000), group_id:nz(e.groupId), goal_id:nz(e.goalId), priority:e.priority,
+                    due:nz(e.due), time_at:nz(e.time), dur:nz(e.dur), remind:nz(e.remind), notified:nz(e.notified), repeat:e.repeat,
+                    focus_date:nz(e.focusDate), spawned:nz(e.spawned), done:!!e.done, done_at:nz(e.doneAt), created_on:e.createdAt || today(),
+                    subtasks:(e.subtasks || []).map(s => ({ id:s.id, title:L(s.title, 200), done:!!s.done })) }),
+  habits:   e => ({ id:e.id, name:L(e.name, 80), icon:L(e.icon, 24), color:e.color, freq:(e.freq || []).slice(), goal_id:nz(e.goalId), days:sortObj(e.days) }),
+  reviews:  e => ({ day:e.day, note:L(e.note, 500), mood:e.mood || 0 }),
+  settings: e => ({ seed:e.seed, max_daily:e.maxDaily, cap_min:e.capMin })
+};
+const FROM = {
+  groups:   r => ({ id:r.id, name:r.name || "", color:okColor(r.color) ? r.color : COLORS[0] }),
+  goals:    r => ({ id:r.id, name:r.name || "", color:okColor(r.color) ? r.color : COLORS[0], icon:HKEYS.includes(r.icon) ? r.icon : "target", due:r.due || null }),
+  tasks:    r => ({ id:r.id, title:r.title || "", notes:r.notes || "", groupId:r.group_id || null, goalId:r.goal_id || null, priority:[0,1,2].includes(r.priority) ? r.priority : 0,
+                    due:r.due || null, time:r.time_at || null, dur:r.dur || null, remind:r.remind || null, notified:r.notified || null,
+                    repeat:REPEATS.some(x => x.id === r.repeat) ? r.repeat : "none", focusDate:r.focus_date || null, spawned:r.spawned || null,
+                    done:!!r.done, doneAt:r.done_at || undefined, createdAt:r.created_on || today(),
+                    subtasks:Array.isArray(r.subtasks) ? r.subtasks.map(s => ({ id:String(s.id), title:String(s.title || ""), done:!!s.done })) : [] }),
+  habits:   r => ({ id:r.id, name:r.name || "", icon:HKEYS.includes(r.icon) ? r.icon : "target", color:okColor(r.color) ? r.color : COLORS[0],
+                    freq:Array.isArray(r.freq) && r.freq.length ? r.freq.map(Number) : [0,1,2,3,4,5,6], goalId:r.goal_id || null,
+                    days:(r.days && typeof r.days === "object" && !Array.isArray(r.days)) ? Object.assign({}, r.days) : {} }),
+  reviews:  r => ({ day:r.day, note:r.note || "", mood:r.mood || 0 }),
+  settings: r => ({ seed:r.seed, maxDaily:r.max_daily, capMin:r.cap_min })
+};
+function h53(str){
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++){ const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+const keyOf = (t, r) => t === "settings" ? "settings:me" : t + ":" + (t === "reviews" ? r.day : r.id);
+function localEntities(){
+  const m = new Map(), add = (t, id, e) => { const row = ROW[t](e); m.set(t + ":" + id, { t, id, row, h:h53(JSON.stringify(row)) }); };
+  S.groups.forEach(e => add("groups", e.id, e)); S.goals.forEach(e => add("goals", e.id, e));
+  S.tasks.forEach(e => add("tasks", e.id, e)); S.habits.forEach(e => add("habits", e.id, e));
+  Object.keys(S.reviews).forEach(d => add("reviews", d, Object.assign({ day:d }, S.reviews[d])));
+  add("settings", "me", S);
+  return m;
+}
+function diff(){
+  const cur = localEntities(), up = [], del = [];
+  cur.forEach((v, k) => { if (SYS.snap[k] !== v.h) up.push([k, v]); });
+  Object.keys(SYS.snap).forEach(k => { if (!cur.has(k) && k !== "settings:me") del.push(k); });
+  return { cur, up, del };
+}
+const hasChanges = () => { const d = diff(); return d.up.length > 0 || d.del.length > 0; };
+function loadSY(){
+  try {
+    const r = JSON.parse(localStorage.getItem("ptask-sync") || "null");
+    if (r && typeof r === "object") return { uid:typeof r.uid === "string" ? r.uid : null, cursor:typeof r.cursor === "string" ? r.cursor : null,
+      snap:(r.snap && typeof r.snap === "object") ? r.snap : {}, last:typeof r.last === "string" ? r.last : null };
+  } catch(e){}
+  return { uid:null, cursor:null, snap:{}, last:null };
+}
+function saveSY(){ try { localStorage.setItem("ptask-sync", JSON.stringify(SYS)); } catch(e){} }
+function putLocal(t, ent){
+  if (t === "settings"){ if (okColor(ent.seed)) S.seed = ent.seed; S.maxDaily = clamp(ent.maxDaily, 2, 15, S.maxDaily); S.capMin = clamp(ent.capMin, 60, 960, S.capMin); return; }
+  if (t === "reviews"){ S.reviews[ent.day] = { note:ent.note, mood:ent.mood }; return; }
+  const a = S[t], i = a.findIndex(x => x.id === ent.id);
+  if (i >= 0) a[i] = ent; else a.push(ent);
+}
+function dropLocal(t, id){ if (t === "reviews") delete S.reviews[id]; else if (t !== "settings") S[t] = S[t].filter(x => x.id !== id); }
+function fixRefs(){
+  const g = new Set(S.groups.map(x => x.id)), o = new Set(S.goals.map(x => x.id));
+  S.tasks.forEach(t => { if (t.groupId && !g.has(t.groupId)) t.groupId = null; if (t.goalId && !o.has(t.goalId)) t.goalId = null; });
+  S.habits.forEach(x => { if (x.goalId && !o.has(x.goalId)) x.goalId = null; });
+}
+async function pullAll(){
+  const since = SYS.cursor ? new Date(new Date(SYS.cursor).getTime() - 30000).toISOString() : null;
+  const rows = []; let maxU = SYS.cursor;
+  for (const t of TBL){
+    for (let from = 0;; from += 500){
+      let q = sb.from(t).select("*");
+      if (since) q = q.gte("updated_at", since);
+      const { data, error } = await q.order("updated_at", { ascending:true }).order(PK[t], { ascending:true }).range(from, from + 499);
+      if (error) throw error;
+      (data || []).forEach(r => { rows.push([t, r]); if (!maxU || r.updated_at > maxU) maxU = r.updated_at; });
+      if (!data || data.length < 500) break;
+    }
+  }
+  return { rows, maxU };
+}
+function applyPulled(rows){
+  let changed = false;
+  const cur = localEntities();
+  rows.forEach(([t, r]) => {
+    const key = keyOf(t, r), id = t === "settings" ? "me" : (t === "reviews" ? r.day : r.id), loc = cur.get(key), hasSnap = key in SYS.snap;
+    if (r.deleted_at){
+      if (loc && loc.h === SYS.snap[key]){ dropLocal(t, id); cur.delete(key); delete SYS.snap[key]; changed = true; }
+      else if (!loc) delete SYS.snap[key];
+      return;                                   // modifié ici entre-temps : notre version l'emporte et sera renvoyée
+    }
+    const ent = FROM[t](r), rh = h53(JSON.stringify(ROW[t](ent)));
+    if (!loc){
+      if (hasSnap) return;                      // suppression locale en attente : elle l'emporte
+      putLocal(t, ent); SYS.snap[key] = rh; cur.set(key, { t, id, h:rh }); changed = true;
+    } else if (loc.h === rh){ SYS.snap[key] = rh; }
+    else if (loc.h === SYS.snap[key] || (key === "settings:me" && !hasSnap)){
+      putLocal(t, ent); SYS.snap[key] = rh; cur.set(key, { t, id, h:rh }); changed = true;
+    }                                           // sinon : modification locale en attente → elle l'emporte
   });
+  if (changed) fixRefs();
+  return changed;
+}
+async function pushAll(d){
+  const uid = SBUSER.id, byT = {}, now = new Date().toISOString();
+  d.up.forEach(([k, v]) => { (byT[v.t] = byT[v.t] || { up:[], del:[] }).up.push([k, v]); });
+  d.del.forEach(k => { const i = k.indexOf(":"), t = k.slice(0, i), id = k.slice(i + 1); (byT[t] = byT[t] || { up:[], del:[] }).del.push([k, id]); });
+  for (const t of TBL){
+    const g = byT[t]; if (!g) continue;
+    const conflict = t === "settings" ? "user_id" : "user_id," + PK[t];
+    for (let i = 0; i < g.up.length; i += 200){
+      const part = g.up.slice(i, i + 200);
+      const rows = part.map(([k, v]) => Object.assign({ user_id:uid }, v.row, t === "settings" ? {} : { deleted_at:null }));
+      const { error } = await sb.from(t).upsert(rows, { onConflict:conflict, defaultToNull:false });
+      if (error) throw error;
+      part.forEach(([k, v]) => { SYS.snap[k] = v.h; });
+    }
+    for (let i = 0; i < g.del.length; i += 200){
+      const part = g.del.slice(i, i + 200);
+      const rows = part.map(([k, id]) => ({ user_id:uid, [PK[t]]:id, deleted_at:now }));
+      const { error } = await sb.from(t).upsert(rows, { onConflict:conflict, defaultToNull:false });
+      if (error) throw error;
+      part.forEach(([k]) => { delete SYS.snap[k]; });
+    }
+    saveSY();
+  }
+}
+function setSy(s){ SY.status = s; updateSyncUI(); }
+function syLines(){
+  const t = { ok:"Synchronisé", sync:"Synchronisation…", offline:"Hors ligne", error:"Erreur de synchronisation", off:"En attente de synchronisation" }[SY.status] || "";
+  let sub = "";
+  if (SY.status === "error") sub = SY.err;
+  else if (SY.status === "offline") sub = "Tes modifications seront envoyées au retour du réseau";
+  else if (SYS && SYS.last) sub = "Dernière synchronisation : " + new Date(SYS.last).toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" });
+  return { t, sub };
+}
+function updateSyncUI(){
+  const el = $("#syncState");
+  if (el){ const t = { ok:"Synchronisé", sync:"Synchronisation…", offline:"Hors ligne", error:"Erreur de synchro" }[SY.status]; el.textContent = (SBUSER && t) ? " · " + t : ""; }
+  const l = $("#sy-line"), s = $("#sy-sub");
+  if (l){ const x = syLines(); l.textContent = x.t; if (s) s.textContent = x.sub; }
+}
+async function syncNow(manual){
+  if (!sb || !SBUSER || SY.blocked) return;
+  if (SY.running){ SY.again = true; return; }
+  if (!navigator.onLine){ setSy("offline"); if (manual) toast("Hors ligne : synchronisation dès que le réseau revient"); return; }
+  SY.running = true; setSy("sync");
+  try {
+    const pulled = await pullAll();
+    const changed = applyPulled(pulled.rows);
+    if (pulled.maxU) SYS.cursor = pulled.maxU;
+    saveSY();
+    if (changed){ save(); render(); }
+    await pushAll(diff());
+    SYS.uid = SBUSER.id; SYS.last = new Date().toISOString(); saveSY();
+    SY.err = ""; setSy("ok");
+    if (manual) toast("Synchronisé ✅");
+  } catch(e){
+    SY.err = authErr(e) || "Erreur inconnue"; setSy(navigator.onLine ? "error" : "offline");
+    if (manual) toast("Échec de la synchronisation : " + SY.err);
+  } finally {
+    SY.running = false;
+    if (SY.again){ SY.again = false; setTimeout(() => syncNow(), 300); }
+  }
+}
+function scheduleAutoSync(){
+  if (!sb || !SBUSER || !SYS || SY.blocked) return;
+  clearTimeout(SY.st);
+  SY.st = setTimeout(() => { if (hasChanges()) syncNow(); }, 2500);
+}
+async function waitSyncIdle(){ for (let i = 0; i < 50 && SY.running; i++) await new Promise(r => setTimeout(r, 100)); }
+
+/* ---- profil et session ---- */
+function adoptProfile(u){
+  const m = u.user_metadata || {}, p = (m.ptask && typeof m.ptask === "object") ? m.ptask : {};
+  const full = String(m.full_name || m.name || "").trim();
+  S.account = { firstName:p.firstName || m.first_name || m.firstName || full.split(" ")[0] || "", lastName:p.lastName || m.last_name || m.lastName || full.split(" ").slice(1).join(" "),
+    username:p.username || m.username || m.user_name || "", email:u.email || "", phone:p.phone || m.phone || u.phone || "" };
+  if (S.account.username) S.username = S.account.username;
+  save(); renderChrome();
+}
+function wipeLocal(){
+  S = seed(); S.onboarded = true; applyPalette(); save(); anim = true; render();
+}
+async function onUser(user){
+  SBUSER = user; adoptProfile(user);
+  if (SYS.uid && SYS.uid !== user.id){ openSwitchSheet(user); return; }
+  SYS.uid = user.id; saveSY();
+  if (HASH_TYPE === "signup"){ toast("E-mail confirmé ✅ Bienvenue !"); }
+  startSyncTimers(); syncNow();
+}
+function onSignedOut(){
+  SBUSER = null; S.account = null; clearTimeout(SY.st); setSy("off"); save(); render();
+}
+function startSyncTimers(){
+  if (SY.timer) return;
+  SY.timer = setInterval(() => { if (!document.hidden) syncNow(); }, 60000);
+}
+function initSupabase(){
+  if (!window.supabase || !window.supabase.createClient){ SY.status = "off"; return; }
+  try {
+    sb = window.supabase.createClient(SB_URL, SB_KEY, { db:{ schema:"ptask" },
+      auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storageKey:"ptask-auth" } });
+  } catch(e){ sb = null; return; }
+  sb.auth.onAuthStateChange((ev, session) => {
+    setTimeout(() => {
+      if (ev === "PASSWORD_RECOVERY"){ openNewPassword(); return; }
+      if (ev === "SIGNED_OUT"){ onSignedOut(); return; }
+      if (session && session.user && (ev === "SIGNED_IN" || ev === "INITIAL_SESSION" || ev === "USER_UPDATED")){
+        if (!SBUSER || SBUSER.id !== session.user.id) onUser(session.user);
+        else { SBUSER = session.user; adoptProfile(SBUSER); }
+      }
+    }, 0);
+  });
+  window.addEventListener("online", () => syncNow());
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncNow(); });
+  if (HASH_ERR === "otp_expired") setTimeout(() => toast("Lien expiré : redemande un e-mail de confirmation ou de réinitialisation"), 600);
+}
+
+/* ---- écrans : compte ---- */
+function accountBlock(){
+  if (SBUSER){
+    const x = syLines(), a = S.account || {};
+    return `<div class="account-card" data-ssel="edit-profile" style="cursor:pointer">
+        <div class="avatar sm">${initials(accountName() || SBUSER.email) || "?"}</div>
+        <div class="tx" style="flex:1">
+          <div class="t1" style="font-weight:700">${esc(accountName() || SBUSER.email)}</div>
+          <div class="t2" style="font-size:.74rem;color:var(--on-surface-variant)">${a.username ? "@" + esc(a.username) + " · " : ""}${esc(SBUSER.email)}</div>
+        </div>
+        <span class="chev">${I.chevR}</span>
+      </div>
+      <div class="set-row" style="padding-bottom:0">
+        <span class="ic">${I.cloud}</span>
+        <div class="tx"><div class="t1" id="sy-line">${esc(x.t)}</div><div class="t2" id="sy-sub">${esc(x.sub)}</div></div>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <button class="btn btn-tonal btn-sm" data-ssel="sync-now">Synchroniser</button>
+        <button class="btn btn-tonal btn-sm" data-ssel="signout">Se déconnecter</button>
+      </div>`;
+  }
+  return `<div class="account-card" data-ssel="edit-profile" style="cursor:pointer">
+        <div class="avatar sm">${initials(accountName()) || "?"}</div>
+        <div class="tx" style="flex:1">
+          <div class="t1" style="font-weight:700">${esc(accountName() || "Utilisateur local")}</div>
+          <div class="t2" style="font-size:.74rem;color:var(--on-surface-variant)">Données sur cet appareil uniquement</div>
+        </div>
+        <span class="chev">${I.chevR}</span>
+      </div>
+      <button class="btn btn-filled btn-sm" data-ssel="signin" style="margin-top:12px">${I.cloud} Se connecter pour synchroniser</button>`;
 }
 function openNameSheet(){
   openSheet(`
     <div class="handle"></div>
     <h2>Ton nom</h2>
-    <div class="field"><label>NOM D'UTILISATEUR</label><input type="text" id="u-name" placeholder="Ex : Pierre" value="${esc(S.username || "")}"></div>
+    <div class="field"><label>NOM D'AFFICHAGE</label><input type="text" id="u-name" placeholder="Ex : Pierre" value="${esc(S.username || "")}"></div>
     <button class="btn btn-filled" id="u-save">Enregistrer</button>
   `);
   const inp = $("#u-name"); inp.focus();
@@ -1983,25 +2279,58 @@ function openNameSheet(){
     S.username = v; save(); closeSheet(); render(); toast("Profil mis à jour ✅");
   });
 }
-function openLogin(fromOb){
-  if (fromOb) authOpen = true;
+function openProfileSheet(){
+  const a = S.account || {};
+  openSheet(`
+    <div class="handle"></div>
+    <h2>Mon profil</h2>
+    <div class="field"><label>E-MAIL</label><input type="email" value="${esc(SBUSER.email)}" disabled style="opacity:.7"></div>
+    <div class="field"><label>PRÉNOM</label><input type="text" id="p-first" value="${esc(a.firstName)}" placeholder="Prénom"></div>
+    <div class="field"><label>NOM</label><input type="text" id="p-last" value="${esc(a.lastName)}" placeholder="Nom"></div>
+    <div class="field"><label>NOM D'UTILISATEUR</label><input type="text" id="p-user" value="${esc(a.username)}" placeholder="ex : pierre_m" autocapitalize="off"></div>
+    <div class="field"><label>TÉLÉPHONE</label><input type="tel" id="p-phone" value="${esc(a.phone)}" placeholder="+237 6 00 00 00 00"></div>
+    <button class="btn btn-filled" id="p-save">Enregistrer</button>
+  `);
+  $("#p-save").addEventListener("click", async () => {
+    const v = id => $(id).value.trim();
+    if (!v("#p-user")){ toast("Le nom d'utilisateur est requis ✏️"); return; }
+    if (!sbReady()) return;
+    const b = $("#p-save"); b.disabled = true;
+    const { data, error } = await sb.auth.updateUser({ data:{ ptask:{ firstName:v("#p-first"), lastName:v("#p-last"), username:v("#p-user"), phone:v("#p-phone") } } });
+    if (error){ b.disabled = false; toast(authErr(error) + " ❌"); return; }
+    SBUSER = data.user; adoptProfile(SBUSER); closeSheet(); render(); toast("Profil mis à jour ✅");
+  });
+}
+function openLogin(fromOb, email){
+  if (fromOb === true) authOpen = true;
   openSheet(`
     <div class="handle"></div>
     <h2>Se connecter</h2>
-    <div class="field"><label>E-MAIL OU NOM D'UTILISATEUR</label><input type="text" id="l-id" placeholder="pierre@exemple.com"></div>
-    <div class="field"><label>MOT DE PASSE</label><input type="password" id="l-pass" placeholder="••••••••"></div>
+    <p style="margin:-6px 0 14px;font-size:.84rem;line-height:1.5;color:var(--on-surface-variant)">Retrouve tes tâches, habitudes et objectifs sur tous tes appareils.</p>
+    <div class="field"><label>E-MAIL</label><input type="email" id="l-id" placeholder="pierre@exemple.com" autocomplete="email" autocapitalize="off" value="${esc(typeof email === "string" ? email : "")}"></div>
+    <div class="field"><label>MOT DE PASSE</label><input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password"></div>
     <button class="btn btn-filled" id="l-go">Se connecter</button>
-    <button class="ob-ghost" id="l-reg">Pas encore de compte ? Créer un compte</button>
+    <button class="ob-ghost" id="l-forgot">Mot de passe oublié ?</button>
+    <button class="ob-ghost" id="l-reg" style="margin-top:0">Pas encore de compte ? Créer un compte</button>
   `);
-  $("#l-go").addEventListener("click", () => {
-    const id = $("#l-id").value.trim(), pw = $("#l-pass").value;
-    if (!S.account){ toast("Aucun compte sur cet appareil — crée-en un"); return; }
-    const a = S.account;
-    const ok = (id === a.email || id === a.username || id === a.phone) && pw === a.password;
-    if (ok){ authOpen = false; closeSheet(); render(); toast(`Ravi de te revoir, ${a.firstName || a.username} 🎉`); }
-    else toast("Identifiants incorrects ❌");
-  });
-  $("#l-reg").addEventListener("click", openRegister);
+  const go = async () => {
+    const em = $("#l-id").value.trim(), pw = $("#l-pass").value;
+    if (!okEmail(em)){ toast("Adresse e-mail invalide ✏️"); return; }
+    if (!pw){ toast("Entre ton mot de passe ✏️"); return; }
+    if (!sbReady()) return;
+    const b = $("#l-go"); b.disabled = true; b.textContent = "Connexion…";
+    const { error } = await sb.auth.signInWithPassword({ email:em, password:pw });
+    if (error){
+      b.disabled = false; b.textContent = "Se connecter";
+      if (/not confirmed/i.test(error.message)) openMailSheet(em); else toast(authErr(error) + " ❌");
+      return;
+    }
+    authOpen = false; closeSheet(); toast("Connecté ✅");
+  };
+  $("#l-go").addEventListener("click", go);
+  $("#l-pass").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  $("#l-forgot").addEventListener("click", () => openForgot($("#l-id").value.trim()));
+  $("#l-reg").addEventListener("click", () => openRegister());
 }
 function openRegister(fromOb){
   if (fromOb === true) authOpen = true;
@@ -2010,28 +2339,131 @@ function openRegister(fromOb){
     <h2>Créer un compte</h2>
     <div class="field"><label>PRÉNOM</label><input type="text" id="r-first" placeholder="Prénom"></div>
     <div class="field"><label>NOM</label><input type="text" id="r-last" placeholder="Nom"></div>
-    <div class="field"><label>NOM D'UTILISATEUR</label><input type="text" id="r-user" placeholder="ex : pierre_m"></div>
-    <div class="field"><label>E-MAIL</label><input type="email" id="r-email" placeholder="pierre@exemple.com"></div>
+    <div class="field"><label>NOM D'UTILISATEUR</label><input type="text" id="r-user" placeholder="ex : pierre_m" autocapitalize="off"></div>
+    <div class="field"><label>E-MAIL</label><input type="email" id="r-email" placeholder="pierre@exemple.com" autocomplete="email" autocapitalize="off"></div>
     <div class="field"><label>TÉLÉPHONE</label><input type="tel" id="r-phone" placeholder="+237 6 00 00 00 00"></div>
-    <div class="field"><label>MOT DE PASSE</label><input type="password" id="r-pass" placeholder="••••••••"></div>
-    <div class="field"><label>CONFIRMER LE MOT DE PASSE</label><input type="password" id="r-pass2" placeholder="••••••••"></div>
+    <div class="field"><label>MOT DE PASSE (6 CARACTÈRES MIN.)</label><input type="password" id="r-pass" placeholder="••••••••" autocomplete="new-password"></div>
+    <div class="field"><label>CONFIRMER LE MOT DE PASSE</label><input type="password" id="r-pass2" placeholder="••••••••" autocomplete="new-password"></div>
     <button class="btn btn-filled" id="r-go">Créer mon compte</button>
     <button class="ob-ghost" id="r-login">Déjà un compte ? Se connecter</button>
   `);
-  $("#r-go").addEventListener("click", () => {
+  $("#r-go").addEventListener("click", async () => {
     const v = id => $(id).value.trim();
     const f = v("#r-first"), l = v("#r-last"), u = v("#r-user"), em = v("#r-email"), ph = v("#r-phone"), pw = $("#r-pass").value;
     if (!f || !l){ toast("Prénom et nom sont requis ✏️"); return; }
     if (!u){ toast("Choisis un nom d'utilisateur ✏️"); return; }
     if (!okEmail(em)){ toast("Adresse e-mail invalide ✏️"); return; }
     if (!ph){ toast("Le numéro de téléphone est requis ✏️"); return; }
-    if (pw.length < 4){ toast("Mot de passe trop court (4 caractères min.) ✏️"); return; }
+    if (pw.length < 6){ toast("Mot de passe trop court (6 caractères min.) ✏️"); return; }
     if (pw !== $("#r-pass2").value){ toast("Les mots de passe ne correspondent pas ❌"); return; }
-    S.account = { firstName:f, lastName:l, username:u, email:em, phone:ph, password:pw };
-    S.username = u; S.onboarded = true; authOpen = false; save(); closeSheet(); render();
-    toast(`Compte créé (local) — bienvenue, ${f} 🎉`);
+    if (!sbReady()) return;
+    const b = $("#r-go"); b.disabled = true; b.textContent = "Création…";
+    const { data, error } = await sb.auth.signUp({ email:em, password:pw, options:{ emailRedirectTo:redirectUrl(), data:{ ptask:{ firstName:f, lastName:l, username:u, phone:ph } } } });
+    b.disabled = false; b.textContent = "Créer mon compte";
+    if (error){ toast(authErr(error) + " ❌"); return; }
+    if (data && data.session){ authOpen = false; closeSheet(); toast(`Compte créé — bienvenue, ${f} 🎉`); return; }
+    if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0){
+      openLogin(false, em); toast("Cette adresse a déjà un compte : connecte-toi avec ton mot de passe"); return;
+    }
+    openMailSheet(em);
   });
   $("#r-login").addEventListener("click", () => openLogin());
+}
+function openMailSheet(email){
+  openSheet(`
+    <div class="handle"></div>
+    <h2>Vérifie ta boîte mail 📬</h2>
+    <p style="font-size:.9rem;line-height:1.6;color:var(--on-surface-variant);margin:0 0 18px">
+      Un lien de confirmation a été envoyé à <b style="color:var(--on-surface)">${esc(email)}</b>.
+      Ouvre-le, puis reviens ici pour te connecter. Pense à regarder dans les courriers indésirables.</p>
+    <button class="btn btn-filled" id="m-login">J'ai confirmé : me connecter</button>
+    <button class="btn btn-tonal" id="m-resend" style="margin-top:8px">Renvoyer l'e-mail</button>
+  `);
+  $("#m-login").addEventListener("click", () => openLogin(false, email));
+  $("#m-resend").addEventListener("click", async () => {
+    if (!sbReady()) return;
+    const { error } = await sb.auth.resend({ type:"signup", email, options:{ emailRedirectTo:redirectUrl() } });
+    toast(error ? authErr(error) + " ❌" : "E-mail renvoyé 📬");
+  });
+}
+function openForgot(email){
+  openSheet(`
+    <div class="handle"></div>
+    <h2>Mot de passe oublié</h2>
+    <p style="font-size:.88rem;line-height:1.55;color:var(--on-surface-variant);margin:-6px 0 14px">Entre ton e-mail : tu recevras un lien pour choisir un nouveau mot de passe.</p>
+    <div class="field"><label>E-MAIL</label><input type="email" id="f-mail" placeholder="pierre@exemple.com" autocapitalize="off" value="${esc(email || "")}"></div>
+    <button class="btn btn-filled" id="f-go">Envoyer le lien</button>
+    <button class="ob-ghost" id="f-back">Retour</button>
+  `);
+  $("#f-back").addEventListener("click", () => openLogin());
+  $("#f-go").addEventListener("click", async () => {
+    const em = $("#f-mail").value.trim();
+    if (!okEmail(em)){ toast("Adresse e-mail invalide ✏️"); return; }
+    if (!sbReady()) return;
+    const b = $("#f-go"); b.disabled = true;
+    const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo:redirectUrl() });
+    b.disabled = false;
+    if (error){ toast(authErr(error) + " ❌"); return; }
+    closeSheet(); toast("Si ce compte existe, un e-mail vient d'être envoyé 📬");
+  });
+}
+function openNewPassword(){
+  openSheet(`
+    <div class="handle"></div>
+    <h2>Nouveau mot de passe</h2>
+    <div class="field"><label>NOUVEAU MOT DE PASSE (6 CARACTÈRES MIN.)</label><input type="password" id="n-pass" autocomplete="new-password"></div>
+    <div class="field"><label>CONFIRMER</label><input type="password" id="n-pass2" autocomplete="new-password"></div>
+    <button class="btn btn-filled" id="n-go">Enregistrer</button>
+  `);
+  $("#n-go").addEventListener("click", async () => {
+    const p1 = $("#n-pass").value;
+    if (p1.length < 6){ toast("Mot de passe trop court (6 caractères min.) ✏️"); return; }
+    if (p1 !== $("#n-pass2").value){ toast("Les mots de passe ne correspondent pas ❌"); return; }
+    const { error } = await sb.auth.updateUser({ password:p1 });
+    if (error){ toast(authErr(error) + " ❌"); return; }
+    closeSheet(); toast("Mot de passe modifié ✅");
+  });
+}
+function openSwitchSheet(user){
+  SY.blocked = true;
+  openSheet(`
+    <div class="handle"></div>
+    <h2>Autre compte détecté</h2>
+    <p style="font-size:.9rem;line-height:1.6;color:var(--on-surface-variant);margin:0 0 16px">
+      Cet appareil contient des données d'un autre compte. Que faire avec <b style="color:var(--on-surface)">${esc(user.email)}</b> ?</p>
+    <button class="btn btn-filled" id="sw-merge">Fusionner avec ce compte</button>
+    <button class="btn btn-tonal" id="sw-erase" style="margin-top:8px">Effacer cet appareil et charger ce compte</button>
+    <button class="ob-ghost" id="sw-cancel">Annuler (me déconnecter)</button>
+  `);
+  const fresh = () => { SYS = { uid:user.id, cursor:null, snap:{}, last:null }; saveSY(); SY.blocked = false; closeSheet(); startSyncTimers(); syncNow(true); };
+  $("#sw-merge").addEventListener("click", fresh);
+  $("#sw-erase").addEventListener("click", () => { wipeLocal(); fresh(); });
+  $("#sw-cancel").addEventListener("click", async () => { SY.blocked = false; closeSheet(); try { await sb.auth.signOut(); } catch(e){} });
+}
+function openSignOut(){
+  openSheet(`
+    <div class="handle"></div>
+    <h2>Se déconnecter</h2>
+    <p style="font-size:.9rem;line-height:1.6;color:var(--on-surface-variant);margin:0 0 16px">Tes données restent sauvegardées sur ton compte. Sur un appareil partagé, efface-les d'ici.</p>
+    <button class="btn btn-filled" id="so-keep">Se déconnecter</button>
+    <button class="btn btn-tonal" id="so-erase" style="margin-top:8px">Se déconnecter et effacer cet appareil</button>
+    <button class="ob-ghost" id="so-cancel">Annuler</button>
+  `);
+  $("#so-cancel").addEventListener("click", closeSheet);
+  $("#so-keep").addEventListener("click", () => doSignOut(false));
+  $("#so-erase").addEventListener("click", () => doSignOut(true));
+}
+async function doSignOut(erase){
+  toast("Déconnexion…");
+  try { await syncNow(); } catch(e){}
+  await waitSyncIdle();
+  if (erase && (SY.status !== "ok" || hasChanges())){
+    toast("Synchronisation impossible : tes dernières modifications seraient perdues. Réessaie une fois en ligne."); return;
+  }
+  try { await sb.auth.signOut(); } catch(e){}
+  SBUSER = null;
+  if (erase){ SYS = { uid:null, cursor:null, snap:{}, last:null }; saveSY(); wipeLocal(); }
+  closeSheet(); render(); toast(erase ? "Déconnecté, appareil effacé 🧹" : "Déconnecté 👋");
 }
 
 /* ================= Onboarding ================= */
@@ -2121,7 +2553,9 @@ function quickAdd(){
   }
   const n = $("#quick"); if (n) n.focus();
 }
+document.addEventListener("focusout", e => { if (e.target && e.target.classList && e.target.classList.contains("sub-edit")) commitSubEdit(e.target); });
 document.addEventListener("click", e => {
+  if (!e.target.closest(".sub-edit")) commitActiveSubEdit();
   const el = e.target.closest("[data-action]");
   if (!el) return;
   const a = el.dataset.action, id = el.dataset.id;
@@ -2175,10 +2609,16 @@ document.addEventListener("click", e => {
     } else if (x.done){ x.done = false; x.doneAt = undefined; }
     render(); popEl(`.scheck[data-sid="${s.id}"]`);
   }
+  else if (a === "edit-sub"){
+    const row = el.closest(".subtask-row");
+    startSubEdit(row && row.querySelector(".sub-title"), "card", el.dataset.tid, el.dataset.sid);
+  }
   else if (a === "del-sub-inline"){
     const x = S.tasks.find(t => t.id === el.dataset.tid); if (!x) return;
-    x.subtasks = x.subtasks.filter(t => t.id !== el.dataset.sid);
-    render(); toast("Sous-tâche supprimée 🗑️");
+    const i = x.subtasks.findIndex(t => t.id === el.dataset.sid); if (i < 0) return;
+    const copy = x.subtasks[i]; x.subtasks.splice(i, 1);
+    render();
+    toast("Sous-tâche supprimée 🗑️", () => { const y = S.tasks.find(t => t.id === x.id); if (y){ y.subtasks.splice(Math.min(i, y.subtasks.length), 0, copy); expanded.add(y.id); render(); } });
   }
   else if (a === "add-sub-inline"){
     const x = S.tasks.find(t => t.id === id); if (!x) return;
@@ -2219,6 +2659,11 @@ document.addEventListener("click", e => {
   else if (a === "hint-later"){ S.hintInstall = true; render(); }
 });
 document.addEventListener("keydown", e => {
+  if (e.target && e.target.classList && e.target.classList.contains("sub-edit")){
+    if (e.key === "Enter"){ e.preventDefault(); commitSubEdit(e.target); }
+    else if (e.key === "Escape"){ e.preventDefault(); e.target.dataset.cancel = "1"; commitSubEdit(e.target); }
+    return;
+  }
   if (e.key === "Escape" && sheetOpen()) closeSheet();
   if (e.key === "Enter" && e.target instanceof Element){
     if (e.target.id === "quick"){ e.preventDefault(); quickAdd(); }
@@ -2275,10 +2720,12 @@ window.addEventListener("scroll", () => { const f = $("#fab"); if (f) f.classLis
 
 /* ================= Init ================= */
 load();
+SYS = loadSY();
 buildNav();
 applyPalette();
 render();
 setupPWA();
+initSupabase();
 if (!S.onboarded) openOnboarding();
 else if (/[?&]new=task/.test(location.search)) openTaskSheet();
 checkReminders();
