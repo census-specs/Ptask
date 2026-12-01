@@ -1,0 +1,46 @@
+/* Ptask — service worker
+   - pré-charge l'application pour un usage 100 % hors ligne
+   - réseau d'abord (tu reçois toujours la dernière version), cache en secours
+   Pour forcer une mise à jour chez tous les utilisateurs : change le numéro de VERSION. */
+const VERSION = "ptask-v1.2";
+const SHELL = [
+  "./", "index.html", "manifest.webmanifest",
+  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
+  "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/favicon.svg"
+];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  e.respondWith(
+    fetch(req)
+      .then(res => {
+        if (res && res.ok){ const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true }).then(m => m || caches.match("index.html")))
+  );
+});
+
+/* Toucher une notification ouvre (ou ramène au premier plan) l'application */
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+      for (const c of list){ if ("focus" in c) return c.focus(); }
+      return self.clients.openWindow("./");
+    })
+  );
+});
