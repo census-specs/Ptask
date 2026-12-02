@@ -579,6 +579,16 @@
   .rt-row .nm{flex:1; min-width:0; font-size:.88rem; font-weight:600;} .rt-row .nm small{display:block; color:var(--on-surface-variant); font-weight:500; font-size:.72rem;}
   .rt-nav{display:flex; gap:10px; margin-top:18px;} .rt-nav .btn{margin:0;}
   .set-time{border:1px solid var(--outline-variant); background:var(--surface-container-lowest); border-radius:10px; padding:6px 8px; font-size:.86rem; color:var(--on-surface);}
+  .btn svg{width:20px; height:20px; flex-shrink:0;}
+  .set-times{flex-basis:100%; display:flex; align-items:center; gap:8px; padding:0 0 4px 54px; font-size:.82rem; color:var(--on-surface-variant);}
+  .set-times .set-time{flex:1; min-width:0; max-width:130px;}
+  .set-row.wrapr{flex-wrap:wrap;}
+  .news-hero{text-align:center; padding:6px 0 14px;} .news-hero .vb{display:inline-block; padding:4px 12px; border-radius:12px; background:var(--primary-container); color:var(--on-primary-container); font-weight:800; font-size:.78rem; letter-spacing:.5px;}
+  .news-hero h2{margin:10px 0 2px;} .news-hero p{margin:0; font-size:.86rem; color:var(--on-surface-variant);}
+  .news-item{display:flex; gap:14px; padding:11px 0; align-items:flex-start;}
+  .news-item .ic{width:40px; height:40px; border-radius:12px; background:var(--primary-container); color:var(--on-primary-container); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .news-item .ic svg{width:20px; height:20px;} .news-item b{display:block; font-size:.92rem;} .news-item span{font-size:.8rem; color:var(--on-surface-variant); line-height:1.45; display:block; margin-top:1px;}
+  .about-logo{width:72px; height:72px; border-radius:22px; margin:4px auto 10px; display:block;}
 </style>
 </head>
 <body>
@@ -712,6 +722,7 @@ const I = {
   cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
   snooze:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15.5h6M12.5 13l2.5 2.5-2.5 2.5"/></svg>',
   star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1.1 5.8L12 16.8l-5.3 2.8 1.1-5.8-4.3-4.1 5.9-.8z"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.1"/></svg>',
   timer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg>',
   pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg>',
@@ -863,7 +874,7 @@ function load(){
     c.hintInstall = !!raw.hintInstall;
     c.view = VIEWS.includes(raw.view) ? raw.view : "tasks";
     c.filter = ["today","day","week","all"].includes(raw.filter) ? raw.filter : "today";
-    c.pushOn = !!raw.pushOn;
+    c.pushOn = !!raw.pushOn; c.seenVersion = String(raw.seenVersion || "").slice(0, 12);
     c.hn = (raw.hn && typeof raw.hn === "object") ? raw.hn : {};
     { const f = raw.focus; c.focus = (f && typeof f === "object" && okId(f.taskId) && Number.isFinite(f.len) && Date.now() - (f.t0 || 0) < 12 * 3600e3) ? {
         taskId:f.taskId, len:clamp(f.len, 1, 240, 25), mode:f.mode === "break" ? "break" : "work", elapsed:Math.max(0, +f.elapsed || 0), start:+f.start || 0,
@@ -1946,10 +1957,10 @@ function openSettings(keep){
         <div class="tx"><div class="t1">Temps dispo. par jour</div><div class="t2">Somme des durées estimées</div></div>
         <div class="stepper"><button data-ssel="cap-" aria-label="Moins">−</button><b>${fmtDur(S.capMin)}</b><button data-ssel="cap+" aria-label="Plus">+</button></div>
       </div>
-      <div class="set-row">
+      <div class="set-row wrapr" style="padding-bottom:4px">
         <span class="ic">${I.timer}</span>
         <div class="tx"><div class="t1">Heures de travail</div><div class="t2">Pour « Planifier ma journée »</div></div>
-        <div style="display:flex;gap:6px;align-items:center"><input class="set-time" type="time" data-st="workStart" value="${S.workStart}"><input class="set-time" type="time" data-st="workEnd" value="${S.workEnd}"></div>
+        <div class="set-times">De <input class="set-time" type="time" data-st="workStart" value="${S.workStart}"> à <input class="set-time" type="time" data-st="workEnd" value="${S.workEnd}"></div>
       </div>
       <div class="divider"></div>
       <div class="set-row">
@@ -1984,15 +1995,17 @@ function openSettings(keep){
         <div class="tx"><div class="t1">Rappels app fermée</div><div class="t2">${S.pushOn ? "Activés sur cet appareil" : (SBUSER ? "Reçois tes rappels même app fermée" : "Connecte-toi à ton compte d'abord")}</div></div>
         <span class="switch ${S.pushOn ? "on" : ""}"></span>
       </div>
-      <div class="set-row" data-ssel="streak" style="cursor:pointer">
+      <div class="set-row wrapr" data-ssel="streak" style="cursor:pointer;padding-bottom:4px">
         <span class="ic">${I.fire}</span>
-        <div class="tx"><div class="t1">Alerte « série en danger »</div><div class="t2">Habitude à 3 jours+ pas faite, dès <input class="set-time" type="time" data-st="streakTime" value="${S.streakTime}"></div></div>
+        <div class="tx"><div class="t1">Alerte « série en danger »</div><div class="t2">Habitude à 3 jours+ pas faite</div></div>
         <span class="switch ${S.streakAlert ? "on" : ""}"></span>
+        <div class="set-times">À partir de <input class="set-time" type="time" data-st="streakTime" value="${S.streakTime}"></div>
       </div>
-      <div class="set-row" data-ssel="sunday" style="cursor:pointer">
+      <div class="set-row wrapr" data-ssel="sunday" style="cursor:pointer;padding-bottom:4px">
         <span class="ic">${I.cal}</span>
-        <div class="tx"><div class="t1">Rituel du dimanche</div><div class="t2">Rappel le dimanche dès <input class="set-time" type="time" data-st="sundayTime" value="${S.sundayTime}"></div></div>
+        <div class="tx"><div class="t1">Rituel du dimanche</div><div class="t2">Rappel pour préparer ta semaine</div></div>
         <span class="switch ${S.sundayAlert ? "on" : ""}"></span>
+        <div class="set-times">Le dimanche à partir de <input class="set-time" type="time" data-st="sundayTime" value="${S.sundayTime}"></div>
       </div>
       <div class="divider"></div>
       <div class="set-row" data-ssel="export" style="cursor:pointer">
@@ -2010,6 +2023,11 @@ function openSettings(keep){
       <div class="set-row" data-ssel="reset" style="cursor:pointer">
         <span class="ic">${I.reset}</span>
         <div class="tx"><div class="t1">Réinitialiser</div><div class="t2">Effacer toutes les données locales</div></div>
+      </div>
+      <div class="set-row" data-ssel="about" style="cursor:pointer">
+        <span class="ic">${I.info}</span>
+        <div class="tx"><div class="t1">À propos</div><div class="t2">Version ${APP_VERSION} · nouveautés</div></div>
+        <span class="chev">${I.chevR}</span>
       </div>
       <div class="divider"></div>
       ${accountBlock()}
@@ -2032,6 +2050,7 @@ function openSettings(keep){
     else if (a === "import") $("#importFile").click();
     else if (a === "clean"){ cleanOldDone(); openSettings(true); }
     else if (a === "reset") openResetConfirm();
+    else if (a === "about") openAbout();
     else if (a === "signin") openLogin();
     else if (a === "sync-now") syncNow(true);
     else if (a === "signout") openSignOut();
@@ -2526,6 +2545,39 @@ function handleGo(g){
   else if (g === "ritual") openRitual();
   else if (g === "focus") openFocus();
   else if (g === "day"){ S.view = "tasks"; S.filter = "day"; dayDs = today(); render(); scrollToNow(); }
+}
+
+
+/* ================= Version, nouveautés, à propos ================= */
+const APP_VERSION = "1.4";
+const NEWS = [
+  { v:"1.4", title:"Ta journée, heure par heure", items:[
+    [I.cal, "Vue « Journée »", "Tes tâches sur une grille horaire. « Planifier » range celles sans heure dans tes créneaux libres."],
+    [I.timer, "Minuteur de concentration", "Lance une session sur une tâche et compare le temps prévu au temps réel."],
+    [I.wand, "Rituel du dimanche", "Bilan de la semaine, tâches en suspens et équilibrage de la semaine suivante."],
+    [I.bell, "Rappels app fermée", "Tâches, habitudes, série en danger et rituel, même quand l'app est fermée."],
+    [I.fire, "Habitudes plus malignes", "Heure de rappel et alerte quand ta série est menacée."] ] }
+];
+function openNews(){
+  S.seenVersion = APP_VERSION; save();
+  const n = NEWS[0];
+  openSheet(`
+    <div class="handle"></div>
+    <div class="news-hero"><span class="vb">VERSION ${n.v}</span><h2>${n.title}</h2><p>Voici ce qui change dans Ptask</p></div>
+    ${n.items.map(i => `<div class="news-item"><span class="ic">${i[0]}</span><div><b>${i[1]}</b><span>${i[2]}</span></div></div>`).join("")}
+    <button class="btn btn-filled" id="news-ok">C'est parti</button>`);
+  $("#news-ok").addEventListener("click", closeSheet);
+}
+function openAbout(){
+  openSheet(`
+    <div class="handle"></div>
+    <img class="about-logo" src="icons/icon-192.png" alt="">
+    <div class="news-hero" style="padding-top:0"><h2 style="margin-top:0">Ptask</h2><span class="vb">VERSION ${APP_VERSION}</span>
+      <p style="margin-top:10px">Tâches, habitudes et objectifs pour des journées qui tiennent.</p></div>
+    <button class="btn btn-tonal" id="ab-news">${I.star} Voir les nouveautés</button>
+    <button class="btn btn-text" style="color:var(--on-surface-variant)" id="ab-back">Retour aux paramètres</button>`);
+  $("#ab-news").addEventListener("click", openNews);
+  $("#ab-back").addEventListener("click", () => openSettings(false));
 }
 
 /* ================= Rappels ================= */
@@ -3356,11 +3408,12 @@ applyPalette();
 render();
 setupPWA();
 initSupabase();
-if (!S.onboarded) openOnboarding();
+if (!S.onboarded){ S.seenVersion = APP_VERSION; openOnboarding(); }
 else if (/[?&]new=task/.test(location.search)) openTaskSheet();
 if (S.onboarded && /[?&]go=(\w+)/.test(location.search)) handleGo(RegExp.$1);
 renderFocusBar();
 checkReminders();
+if (S.onboarded && S.seenVersion !== APP_VERSION) setTimeout(() => { if (!sheetOpen() && !$("#onboard").classList.contains("open")) openNews(); }, 700);
 setInterval(() => { dayTick(); checkReminders(); if (S.view === "tasks" && S.filter === "day" && !sheetOpen() && !focusOpen && dayDs === today()) renderTasks(); }, 20000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden){ dayTick(); checkReminders(); } });
 </script>

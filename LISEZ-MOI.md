@@ -62,3 +62,6 @@ L'URL et la clé publique du projet sont déjà dans `index.html` (constantes `S
 - **Rituel du dimanche** (Bilan → Rituel du dimanche, ou bandeau le dimanche) : ta semaine, les tâches en suspens, équilibrage de la semaine suivante, intention + essentielles du lundi.
 - **Habitudes** : heure de rappel dans la fiche ; alerte « ta série est en danger » en fin de journée (série ≥ 3 jours).
 - **Base de données** : exécute `ptask-supabase-v2.sql` (après la v1). Tant qu'il n'est pas exécuté, la synchro affiche « Base de données à mettre à jour ».
+
+## Écran des nouveautés et « À propos »
+À chaque nouvelle version, un écran « Nouveautés » s'affiche une fois. Pour le prochain : change `APP_VERSION` et ajoute une entrée en tête de `NEWS` dans `index.html`. Paramètres → « À propos » affiche la version et rouvre les nouveautés.
