@@ -3,7 +3,7 @@
    - ne supprime QUE ses propres caches (« ptask-… ») : sans danger si tes autres apps sont sur le même domaine
    - réseau d'abord (tu reçois toujours la dernière version), cache en secours
    Pour forcer une mise à jour chez tous les utilisateurs : change le numéro de VERSION. */
-const VERSION = "ptask-v1.3.1";
+const VERSION = "ptask-v1.4";
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
@@ -36,13 +36,26 @@ self.addEventListener("fetch", e => {
   );
 });
 
-/* Toucher une notification ouvre (ou ramène au premier plan) l'application */
+/* Notifications push (app fermée) : iOS exige d'afficher TOUJOURS une notification à la réception */
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch(err){ d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Ptask", {
+    body: d.body || "", icon: "icons/icon-192.png", badge: "icons/favicon-32.png", data: { url: d.url || "./" }
+  }));
+});
+
+/* Toucher une notification ouvre (ou ramène au premier plan) l'application, directement sur le bon écran */
 self.addEventListener("notificationclick", e => {
   e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "./";
+  const go = (url.match(/[?&]go=(\w+)/) || [])[1];
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
-      for (const c of list){ if ("focus" in c) return c.focus(); }
-      return self.clients.openWindow("./");
+      for (const c of list){
+        if ("focus" in c){ if (go) c.postMessage({ go }); return c.focus(); }
+      }
+      return self.clients.openWindow(url);
     })
   );
 });

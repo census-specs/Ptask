@@ -1,4 +1,4 @@
-# Ptask v1.3 — package PWA + compte Supabase
+# Ptask v1.4 — package PWA + compte Supabase + rappels app fermée
 
 ## Contenu
 ```
@@ -23,7 +23,7 @@ L'installation et le hors-ligne exigent **https** : n'ouvre pas `index.html` en 
 - **Android / Chrome** : Paramètres de Ptask → « Installer l'application » (ou menu du navigateur).
 
 ## Mettre à jour
-Remplace les fichiers sur GitHub. Pour forcer la mise à jour du cache hors ligne, change `VERSION` dans `sw.js` (ex. `ptask-v1.3`).
+Remplace les fichiers sur GitHub. Pour forcer la mise à jour du cache hors ligne, change `VERSION` dans `sw.js` (ex. `ptask-v1.4`).
 
 ## Aperçu de la barre iOS sur ordinateur
 Ajoute `?ios` à l'adresse : `…/index.html?ios`
@@ -36,7 +36,7 @@ Ajoute `?ios` à l'adresse : `…/index.html?ios`
 
 ## Bon à savoir
 - Sans compte, les données restent **sur l'appareil** (localStorage). Avec un compte, elles sont aussi sauvegardées dans ton projet Supabase. Pense quand même à exporter une sauvegarde de temps en temps (Paramètres) : l'app affiche la date de la dernière.
-- Les rappels sonnent quand l'app est ouverte ou installée. Rappels app fermée : pas encore disponibles (il faudra un serveur d'envoi de notifications).
+- Rappels : app ouverte = toujours ; app fermée = après avoir suivi **GUIDE-NOTIFICATIONS.md** (livré à part) puis Paramètres → « Rappels app fermée ».
 
 ## Compte et synchronisation (Supabase)
 L'URL et la clé publique du projet sont déjà dans `index.html` (constantes `SB_URL` et `SB_KEY`).
@@ -55,3 +55,10 @@ L'URL et la clé publique du projet sont déjà dans `index.html` (constantes `S
 - Nouvelle connexion avec un autre compte sur un appareil : l'app demande de fusionner ou d'effacer l'appareil.
 - Le profil (prénom, nom, nom d'utilisateur, téléphone) est rangé sous la clé `ptask` des informations du compte, sans écraser celles de ton autre app.
 - Changer de mot de passe (lien « mot de passe oublié ») le change aussi pour ton autre app : c'est le même compte.
+
+## Nouveautés v1.4
+- **Journée** (puce à côté de « Aujourd'hui ») : tes tâches sur une grille horaire, heures de travail grisées, trait « maintenant ». Touche un créneau vide pour y créer une tâche. **Planifier** range automatiquement les tâches sans heure (essentielles d'abord, puis priorité) dans les créneaux libres, avec « Annuler ».
+- **Minuteur de concentration** : icône ⏱ sur chaque tâche (15/25/45/60 min), pause, +5 min, pause de 5 min à la fin. Le temps s'ajoute à la tâche et au Bilan, qui compare ton estimé et ton réel.
+- **Rituel du dimanche** (Bilan → Rituel du dimanche, ou bandeau le dimanche) : ta semaine, les tâches en suspens, équilibrage de la semaine suivante, intention + essentielles du lundi.
+- **Habitudes** : heure de rappel dans la fiche ; alerte « ta série est en danger » en fin de journée (série ≥ 3 jours).
+- **Base de données** : exécute `ptask-supabase-v2.sql` (après la v1). Tant qu'il n'est pas exécuté, la synchro affiche « Base de données à mettre à jour ».
