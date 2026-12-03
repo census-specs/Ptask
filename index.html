@@ -605,13 +605,16 @@
   .sg-st.free{background:#DDF3DD; color:#2E7D32;} .sg-st.sub{background:#FFE9BF; color:#8A5A00;} .sg-st.val{background:var(--primary); color:var(--on-primary);}
   .sg-t .acts{display:flex; gap:8px; flex-wrap:wrap;} .sg-t .acts .btn-mini{height:34px;}
   .sg-note{font-size:.78rem; color:var(--error); font-weight:600;}
-  .sg-share{background:var(--surface-container); border-radius:20px; padding:14px; margin:6px 0 4px;}
-  .sg-link{display:flex; gap:8px; align-items:center;} .sg-link input{flex:1; min-width:0; font-size:.78rem; padding:10px 12px; border-radius:12px; border:1px solid var(--outline-variant); background:var(--surface-container-lowest); color:var(--on-surface);}
+  .sg-share{background:transparent; border:1px solid var(--outline-variant); border-radius:20px; padding:14px; margin:6px 0 4px;}
+  .sg-link{display:flex; gap:8px; align-items:center;} .sg-link input{flex:1; min-width:0; font-size:.78rem; padding:10px 12px; border-radius:12px; border:1px solid var(--outline-variant); background:transparent; color:var(--on-surface);}
   .sg-qr{background:#fff; border-radius:16px; padding:10px; width:220px; max-width:100%; margin:12px auto 0;} .sg-qr svg{display:block; width:100%; height:auto;}
   .sg-done{text-align:center; padding:16px; border-radius:22px; background:linear-gradient(135deg,var(--primary-container),var(--tertiary-container)); color:var(--on-primary-container); margin:8px 0 12px;} .sg-done .em{font-size:2.4rem;} .sg-done b{display:block; font-size:1.1rem; margin:4px 0;}
-  .sg-mem{display:flex; flex-wrap:wrap; gap:8px;} .sg-mem .m{display:flex; align-items:center; gap:6px; background:var(--surface-container); border-radius:16px; padding:6px 12px; font-size:.84rem; font-weight:600;}
-  .sg-mem .m button{width:20px; height:20px; border-radius:50%; font-size:.7rem; background:var(--surface-container-high); color:var(--on-surface-variant);}
+  .sg-mem{display:flex; flex-wrap:wrap; gap:8px;} .sg-mem .m{display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--outline-variant); border-radius:16px; padding:6px 12px; font-size:.84rem; font-weight:600;}
+  .sg-mem .m button{width:20px; height:20px; border-radius:50%; font-size:.7rem; background:transparent; color:var(--on-surface-variant);}
   .sg-mem .m.free{background:transparent; border:1.5px dashed var(--outline-variant); color:var(--on-surface-variant); font-weight:500;}
+  .sg-btns{display:flex; flex-direction:column; gap:14px; margin-top:18px;} .sg-btns .btn{margin:0;}
+  .sn-rows{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;} .sn-row{display:flex; align-items:center; gap:8px; padding:10px 12px; border:1px solid var(--outline-variant); border-radius:14px; font-size:.9rem;} .sn-row span{flex:1; min-width:0; overflow-wrap:anywhere;} .sn-row small{color:var(--on-surface-variant); white-space:nowrap;} .sn-row button{width:28px; height:28px; border-radius:50%; color:var(--on-surface-variant); font-size:1rem;}
+  .sn-add{display:flex; gap:8px;} .sn-add input[type=text]{flex:1; min-width:0;} .sn-add input[type=number]{width:74px; flex:none;} .sn-add .btn-mini{height:48px; flex:none;}
   .stepper{display:flex; align-items:center; gap:14px;} .stepper button{width:40px; height:40px; border-radius:50%; background:var(--secondary-container); color:var(--on-secondary-container); font-size:1.3rem; font-weight:700;} .stepper b{min-width:34px; text-align:center; font-size:1.3rem;}
 </style>
 </head>
@@ -2752,9 +2755,9 @@ function sgDetailHTML(g){
 
     <div class="section-title" style="margin-top:18px"><span>Tâches</span><span class="right"><span class="count">${s.n}</span></span></div>
     ${g.tasks.length ? g.tasks.map(t => sgTaskRow(g, t)).join("") : `<p class="goal-next" style="margin:0">Aucune tâche pour l'instant.</p>`}
-    ${adm ? `<button class="btn btn-tonal" data-sg="add-task">${I.plus} Ajouter une tâche</button>
+    ${adm ? `<div class="sg-btns"><button class="btn btn-tonal" data-sg="add-task">${I.plus} Ajouter une tâche</button>
       <button class="btn btn-tonal" data-sg="edit-goal">${I.edit} Modifier l'objectif</button>
-      <button class="btn btn-text" data-sg="delete">${I.trash} Supprimer l'objectif</button>` :
+      <button class="btn btn-text" data-sg="delete">${I.trash} Supprimer l'objectif</button></div>` :
       `<button class="btn btn-text" data-sg="leave">Quitter cet objectif</button>`}`;
 }
 function qrSvg(url){
@@ -2882,7 +2885,7 @@ function parseTaskLines(txt){
 function openSharedNew(){
   if (!SBUSER){ toast("Connecte-toi à ton compte Ptask d'abord"); openLogin(false); return; }
   SH.mode = "edit"; SH.cur = null;
-  const v = { name:"", description:"", due:null, capacity:3, color:COLORS[0], tasks:"" };
+  const v = { name:"", description:"", due:null, capacity:3, color:COLORS[0], tasks:[], tt:"", td:"" };
   const build = () => {
     openSheet(`<div class="handle"></div><h2>Nouvel objectif partagé</h2>
       <p class="rt-lead">Tu seras l'administrateur : tu attribues, tu valides. Les autres rejoignent avec un lien ou un QR code.</p>
@@ -2890,20 +2893,32 @@ function openSharedNew(){
       <div class="field"><label>DESCRIPTION (FACULTATIF)</label><textarea id="sn-d" maxlength="600" placeholder="Pourquoi, pour qui, comment…">${esc(v.description)}</textarea></div>
       <div class="field"><label>NOMBRE DE PERSONNES (TOI COMPRIS)</label><div class="stepper"><button data-c="m">−</button><b id="sn-cap">${v.capacity}</b><button data-c="p">+</button></div></div>
       <div class="field"><label>ÉCHÉANCE (FACULTATIF)</label><input type="date" id="sn-due" value="${v.due || ""}"></div>
-      <div class="field"><label>TÂCHES · UNE PAR LIGNE (DURÉE FACULTATIVE : « 45 min », « 1h30 »)</label><textarea id="sn-t" style="min-height:120px" placeholder="Acheter les décorations 1h&#10;Réserver la salle&#10;Préparer la playlist 30 min">${esc(v.tasks)}</textarea></div>
+      <div class="field"><label>TÂCHES</label>
+        <div class="sn-rows">${v.tasks.map((t, i) => `<div class="sn-row"><span>${esc(t.title)}</span>${t.dur ? `<small>${t.dur} min</small>` : ""}<button data-c="rm" data-id="${i}" aria-label="Retirer">✕</button></div>`).join("")}</div>
+        <div class="sn-add"><input type="text" id="sn-tt" maxlength="200" placeholder="Nouvelle tâche…" value="${esc(v.tt)}"><input type="number" id="sn-td" inputmode="numeric" min="1" max="1440" placeholder="min" value="${esc(v.td)}"><button class="btn-mini" data-c="addt">Ajouter</button></div></div>
       <div class="field"><label>COULEUR</label><div class="color-row">${COLORS.map(c => `<button class="swatch ${v.color === c ? "on" : ""}" style="background:${c}" data-c="col" data-id="${c}" aria-label="${c}">${v.color === c ? I.check : ""}</button>`).join("")}</div></div>
       <button class="btn btn-filled" data-c="ok">Créer et obtenir le lien</button>`, true);
     const bind = (id, k, ev) => $(id).addEventListener(ev || "input", e => v[k] = e.target.value);
-    bind("#sn-n", "name"); bind("#sn-d", "description"); bind("#sn-t", "tasks"); $("#sn-due").addEventListener("change", e => v.due = e.target.value || null);
+    bind("#sn-n", "name"); bind("#sn-d", "description"); bind("#sn-tt", "tt"); bind("#sn-td", "td"); $("#sn-tt").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); addT(); } }); $("#sn-due").addEventListener("change", e => v.due = e.target.value || null);
+    const addT = () => {
+      const t = v.tt.trim(); if (!t) return;
+      if (v.tasks.length >= 60){ toast("60 tâches maximum"); return; }
+      const d = parseInt(v.td, 10);
+      v.tasks.push({ title:t.slice(0, 200), dur:d > 0 && d <= 1440 ? d : null }); v.tt = ""; v.td = "";
+      build(); const f = $("#sn-tt"); if (f) f.focus();
+    };
     sheet.onclick = async e => {
       const el = e.target.closest("[data-c]"); if (!el) return; const c = el.dataset.c;
-      if (c === "m"){ v.capacity = Math.max(1, v.capacity - 1); $("#sn-cap").textContent = v.capacity; }
+      if (c === "addt") addT();
+      else if (c === "rm"){ v.tasks.splice(+el.dataset.id, 1); build(); }
+      else if (c === "m"){ v.capacity = Math.max(1, v.capacity - 1); $("#sn-cap").textContent = v.capacity; }
       else if (c === "p"){ v.capacity = Math.min(100, v.capacity + 1); $("#sn-cap").textContent = v.capacity; }
       else if (c === "col"){ v.color = el.dataset.id; build(); }
       else if (c === "ok"){
         if (!v.name.trim()){ toast("Donne un nom à l'objectif ✏️"); return; }
+        if (v.tt.trim()) addT();
         el.disabled = true;
-        const g = await sgCall("sg_create", { p_name:v.name.trim(), p_description:v.description, p_color:v.color, p_due:v.due, p_capacity:v.capacity, p_tasks:parseTaskLines(v.tasks), p_display_name:myName() });
+        const g = await sgCall("sg_create", { p_name:v.name.trim(), p_description:v.description, p_color:v.color, p_due:v.due, p_capacity:v.capacity, p_tasks:v.tasks, p_display_name:myName() });
         el.disabled = false;
         if (g && g.id){ SH.qr = true; sgUpsert(g); openSharedGoal(g.id); toast("Objectif partagé créé 🎯 Invite tes participants"); }
       }

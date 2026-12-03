@@ -5,76 +5,198 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#65558F">
+<meta name="description" content="Rejoins un objectif partagé sur Ptask : tâches, participants et avancement en direct.">
+<meta property="og:title" content="Objectif partagé · Ptask">
+<meta property="og:description" content="Rejoins l'objectif, prends une tâche et avance avec les autres.">
 <title>Objectif partagé · Ptask</title>
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
   :root{
-    --c:#65558F; --bg:#FEF7FF; --card:#F3EDF7; --card2:#ECE6F0; --tx:#1D1B20; --tx2:#49454F; --line:#CAC4D0;
-    --ok:#2E7D32; --okbg:#DDF3DD; --warn:#8A5A00; --warnbg:#FFE9BF; --err:#B3261E;
+    --c:#65558F;
+    --c-soft:color-mix(in srgb, var(--c) 12%, var(--bg));
+    --c-deep:color-mix(in srgb, var(--c) 55%, #000);
+    --c-light:color-mix(in srgb, var(--c) 55%, #fff);
+    --bg:#FBF8FE; --card:#fff; --card2:#F2EEF7; --tx:#1B1822; --tx2:#5B5566; --line:rgba(40,30,70,.10);
+    --ok:#1F8A4C; --okbg:#DDF5E7; --warn:#946200; --warnbg:#FFF0C9; --gold:#F5B82E;
+    --shadow:0 1px 2px rgba(30,20,60,.06), 0 8px 24px rgba(30,20,60,.07);
   }
-  @media (prefers-color-scheme:dark){ :root{ --bg:#141218; --card:#211F26; --card2:#2B2930; --tx:#E6E0E9; --tx2:#CAC4D0; --line:#49454F; --okbg:#1F3A21; --ok:#8FD694; --warn:#F2C879; --warnbg:#3F3015; } }
+  @media (prefers-color-scheme:dark){ :root{
+    --bg:#0D0B12; --card:#16131D; --card2:#1F1B28; --tx:#EFEAF5; --tx2:#A9A2B8; --line:rgba(255,255,255,.08);
+    --ok:#6FD39B; --okbg:rgba(80,200,130,.14); --warn:#F2C879; --warnbg:rgba(242,200,121,.14);
+    --shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 10px 30px rgba(0,0,0,.45);
+  } }
   *{box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--tx); min-height:100vh; line-height:1.45;
-    padding-bottom:calc(32px + env(safe-area-inset-bottom));}
-  .wrap{max-width:560px; margin:0 auto; padding:0 16px;}
-  .hero{background:var(--c); color:#fff; padding:calc(28px + env(safe-area-inset-top)) 0 34px; border-radius:0 0 32px 32px;}
-  .brand{display:flex; align-items:center; gap:8px; font-weight:800; font-size:.8rem; letter-spacing:.6px; text-transform:uppercase; opacity:.9; margin-bottom:18px;}
-  .brand img{width:24px; height:24px; border-radius:7px}
-  h1{font-size:1.65rem; line-height:1.2; font-weight:800; overflow-wrap:anywhere}
-  .desc{margin-top:8px; opacity:.92; font-size:.95rem; white-space:pre-line; overflow-wrap:anywhere}
-  .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
-  .pill{background:rgba(255,255,255,.18); padding:5px 12px; border-radius:14px; font-size:.8rem; font-weight:600}
-  .prog{margin:-18px 0 0; background:var(--card); border-radius:22px; padding:16px 18px; box-shadow:0 2px 10px rgba(0,0,0,.08)}
-  .prog .top{display:flex; justify-content:space-between; font-weight:700; font-size:.9rem; margin-bottom:10px}
-  .bar{height:10px; border-radius:6px; background:var(--card2); overflow:hidden} .bar i{display:block; height:100%; background:var(--c); border-radius:6px; transition:width .6s}
-  h2{font-size:.78rem; letter-spacing:.8px; text-transform:uppercase; color:var(--tx2); margin:26px 0 10px; font-weight:800}
-  .chips{display:flex; flex-wrap:wrap; gap:8px}
-  .chip{background:var(--card); border-radius:16px; padding:6px 13px; font-size:.86rem; font-weight:600; display:flex; align-items:center; gap:6px}
-  .chip b{font-size:.66rem; background:var(--c); color:#fff; padding:2px 7px; border-radius:8px; font-weight:700}
-  .chip.free{background:transparent; border:1.5px dashed var(--line); color:var(--tx2); font-weight:500}
-  .task{background:var(--card); border-radius:18px; padding:13px 15px; margin-bottom:9px; display:flex; gap:12px; align-items:center}
-  .task .t{flex:1; min-width:0} .task .t b{display:block; font-size:.95rem; overflow-wrap:anywhere; font-weight:650} .task .t small{color:var(--tx2); font-size:.78rem}
-  .task.v .t b{text-decoration:line-through; opacity:.65}
-  .st{font-size:.74rem; font-weight:700; padding:5px 11px; border-radius:12px; white-space:nowrap}
-  .st.free{background:var(--okbg); color:var(--ok)} .st.taken{background:var(--card2); color:var(--tx2)} .st.sub{background:var(--warnbg); color:var(--warn)} .st.val{background:var(--c); color:#fff}
-  .btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:54px; border-radius:27px; background:var(--c); color:#fff; font-weight:800; font-size:1rem; text-decoration:none; border:0; font-family:inherit; cursor:pointer; margin-top:18px}
-  .btn.ghost{background:var(--card2); color:var(--tx)} .btn[aria-disabled=true]{opacity:.5; pointer-events:none}
-  .take{font-size:.76rem; font-weight:700; color:var(--c); text-decoration:none; padding:6px 10px; border-radius:12px; background:var(--card2); white-space:nowrap}
-  .note{font-size:.8rem; color:var(--tx2); text-align:center; margin-top:10px}
-  .center{text-align:center; padding:90px 20px} .center h1{font-size:1.3rem; margin-bottom:8px} .center p{color:var(--tx2)}
-  .spin{width:34px; height:34px; border:4px solid var(--card2); border-top-color:var(--c); border-radius:50%; margin:0 auto 14px; animation:sp 1s linear infinite} @keyframes sp{to{transform:rotate(360deg)}}
-  /* félicitations */
-  .party .hero{padding-bottom:44px; text-align:center}
-  .party .emoji{font-size:3.4rem; line-height:1; display:block; margin-bottom:8px; animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
-  @keyframes pop{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
-  .party h1{font-size:2rem}
-  .who{display:flex; align-items:center; gap:12px; background:var(--card); border-radius:18px; padding:12px 15px; margin-bottom:9px}
-  .av{width:42px; height:42px; border-radius:50%; background:var(--c); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0}
-  .who .t{flex:1; min-width:0} .who b{display:block; font-weight:700} .who small{color:var(--tx2); font-size:.8rem}
-  .medal{font-size:1.4rem}
-  canvas#cf{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:5}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--tx); min-height:100vh; line-height:1.45; overflow-x:hidden;
+    padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+  body.party{padding-bottom:0}
+  .wrap{max-width:680px; margin:0 auto; padding:0 18px; position:relative}
+
+  /* ---------- HÉRO ---------- */
+  .hero{position:relative; color:#fff; overflow:hidden; padding:calc(22px + env(safe-area-inset-top)) 0 92px;
+    background:radial-gradient(120% 90% at 85% -10%, var(--c-light) 0%, transparent 55%), linear-gradient(165deg, var(--c) 10%, var(--c-deep) 100%);}
+  .hero::before,.hero::after{content:""; position:absolute; border-radius:50%; filter:blur(2px); opacity:.16; background:#fff; animation:float 9s ease-in-out infinite}
+  .hero::before{width:260px; height:260px; right:-90px; top:-60px}
+  .hero::after{width:150px; height:150px; left:-50px; bottom:30px; animation-delay:-4s}
+  .blob{position:absolute; border-radius:50%; background:#fff; opacity:.10; animation:float 12s ease-in-out infinite; pointer-events:none}
+  .b1{width:70px; height:70px; left:56%; top:46%} .b2{width:36px; height:36px; left:12%; top:30%; animation-delay:-6s}
+  @keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-18px) scale(1.06)}}
+  .wave{position:absolute; left:0; right:0; bottom:-1px; width:100%; height:54px; display:block; fill:var(--bg)}
+  .top{display:flex; align-items:center; justify-content:space-between; margin-bottom:26px}
+  .brand{display:flex; align-items:center; gap:9px; font-weight:800; font-size:.82rem; letter-spacing:.5px}
+  .brand img{width:30px; height:30px; border-radius:9px; box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .tag{display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.18); backdrop-filter:blur(6px); padding:6px 13px; border-radius:20px; font-size:.72rem; font-weight:800; letter-spacing:.7px; text-transform:uppercase}
+  .tag i{width:7px; height:7px; border-radius:50%; background:#7CF0A8; box-shadow:0 0 0 0 rgba(124,240,168,.7); animation:ping 1.8s infinite}
+  @keyframes ping{70%{box-shadow:0 0 0 8px rgba(124,240,168,0)}100%{box-shadow:0 0 0 0 rgba(124,240,168,0)}}
+  h1{font-size:clamp(1.8rem,7vw,2.5rem); line-height:1.1; font-weight:850; letter-spacing:-.5px; overflow-wrap:anywhere; text-wrap:balance}
+  .desc{margin-top:12px; font-size:1rem; opacity:.93; white-space:pre-line; overflow-wrap:anywhere; max-width:34em}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+  .pill{display:inline-flex; align-items:center; gap:7px; background:rgba(255,255,255,.16); backdrop-filter:blur(6px); padding:7px 13px; border-radius:16px; font-size:.82rem; font-weight:650}
+  .pill svg{width:15px; height:15px}
+  .stack{display:flex; align-items:center; margin-top:20px}
+  .stack .av{margin-left:-9px; border:2.5px solid var(--c-deep)} .stack .av:first-child{margin-left:0}
+  .stack span.t{margin-left:12px; font-size:.86rem; font-weight:600; opacity:.95}
+  .av{width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.85rem; color:#fff; flex-shrink:0}
+
+  /* ---------- CONTENU ---------- */
+  .pull{margin-top:-60px; position:relative; z-index:2}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow)}
+  .prog{display:flex; align-items:center; gap:20px; padding:20px}
+  .ring{position:relative; width:104px; height:104px; flex-shrink:0}
+  .ring svg{width:100%; height:100%; transform:rotate(-90deg)} .ring circle{fill:none; stroke-width:10; stroke-linecap:round}
+  .ring .bg{stroke:var(--card2)} .ring .fg{stroke:var(--c); transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)}
+  .ring b{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:1.55rem; font-weight:850; font-variant-numeric:tabular-nums}
+  .ring b small{font-size:.75rem; font-weight:700; margin-left:1px; opacity:.7}
+  .prog .lines{flex:1; min-width:0; display:grid; gap:9px}
+  .ln{display:flex; align-items:center; gap:9px; font-size:.9rem; color:var(--tx2)} .ln b{color:var(--tx); font-weight:800; font-variant-numeric:tabular-nums}
+  .dot{width:10px; height:10px; border-radius:50%; flex-shrink:0}
+  .stats{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:14px}
+  @media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{padding:15px 14px; position:relative; overflow:hidden}
+  .stat .ic{width:34px; height:34px; border-radius:11px; background:var(--c-soft); color:var(--c); display:flex; align-items:center; justify-content:center; margin-bottom:10px}
+  .stat .ic svg{width:18px; height:18px}
+  .stat .n{font-size:1.5rem; font-weight:850; letter-spacing:-.5px; font-variant-numeric:tabular-nums; line-height:1.1}
+  .stat .n small{font-size:.85rem; font-weight:700; color:var(--tx2)}
+  .stat .l{font-size:.76rem; color:var(--tx2); margin-top:3px; font-weight:600}
+  h2{font-size:.76rem; letter-spacing:1px; text-transform:uppercase; color:var(--tx2); margin:30px 0 12px; font-weight:800; display:flex; align-items:center; justify-content:space-between}
+  h2 .cnt{background:var(--card2); border-radius:10px; padding:2px 10px; letter-spacing:0; font-size:.78rem}
+
+  .people{display:grid; gap:10px}
+  .who{display:flex; align-items:center; gap:13px; padding:12px 14px}
+  .who .t{flex:1; min-width:0} .who b{display:flex; align-items:center; gap:7px; font-weight:750; font-size:.95rem} .who small{display:block; color:var(--tx2); font-size:.78rem; margin-top:1px}
+  .crown{font-size:.62rem; font-weight:800; letter-spacing:.5px; background:var(--c); color:#fff; padding:2px 7px; border-radius:7px}
+  .mini{height:6px; border-radius:4px; background:var(--card2); margin-top:7px; overflow:hidden} .mini i{display:block; height:100%; width:0; background:var(--c); border-radius:4px; transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+  .free{display:flex; align-items:center; gap:13px; padding:11px 14px; border:1.5px dashed var(--line); border-radius:24px; color:var(--tx2); font-size:.88rem}
+  .free .av{background:transparent; border:1.5px dashed var(--line); color:var(--tx2)}
+
+  .tabs{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin:-2px -18px 12px; padding-left:18px; padding-right:18px; scrollbar-width:none} .tabs::-webkit-scrollbar{display:none}
+  .tab{border:1px solid var(--line); background:var(--card); color:var(--tx2); font:inherit; font-size:.82rem; font-weight:700; padding:8px 15px; border-radius:18px; cursor:pointer; white-space:nowrap; transition:all .2s}
+  .tab.on{background:var(--c); border-color:var(--c); color:#fff}
+  .tasks{display:grid; gap:10px}
+  .task{display:flex; align-items:center; gap:13px; padding:14px 15px; transition:transform .2s, box-shadow .2s}
+  .task:hover{transform:translateY(-2px)}
+  .tk{width:36px; height:36px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:var(--card2); color:var(--tx2)}
+  .tk svg{width:19px; height:19px}
+  .task.free .tk{background:var(--okbg); color:var(--ok)} .task.sub .tk{background:var(--warnbg); color:var(--warn)} .task.val .tk{background:var(--c); color:#fff}
+  .task .t{flex:1; min-width:0} .task .t b{display:block; font-size:.96rem; font-weight:700; overflow-wrap:anywhere} .task .t small{display:block; color:var(--tx2); font-size:.78rem; margin-top:2px}
+  .task.val .t b{text-decoration:line-through; text-decoration-thickness:1.5px; opacity:.6}
+  .take{font-size:.78rem; font-weight:800; color:var(--c); text-decoration:none; padding:8px 13px; border-radius:13px; background:var(--c-soft); white-space:nowrap; transition:all .2s}
+  .take:hover{background:var(--c); color:#fff}
+  .empty{text-align:center; color:var(--tx2); padding:26px; font-size:.9rem}
+
+  .join{display:grid; grid-template-columns:1fr; gap:16px; padding:22px; text-align:center; margin-top:30px; overflow:hidden; position:relative;
+    background:linear-gradient(160deg, var(--c-soft), var(--card))}
+  @media(min-width:560px){.join{grid-template-columns:auto 1fr; text-align:left; align-items:center}}
+  .qr{background:#fff; padding:10px; border-radius:18px; width:164px; margin:0 auto; box-shadow:var(--shadow)} .qr svg{display:block; width:100%; height:auto}
+  .join h3{font-size:1.15rem; margin-bottom:4px} .join p{color:var(--tx2); font-size:.88rem}
+  .btn{display:flex; align-items:center; justify-content:center; gap:9px; height:54px; padding:0 26px; border-radius:27px; background:var(--c); color:#fff; font:inherit; font-weight:800; font-size:1rem; text-decoration:none; border:0; cursor:pointer; transition:transform .15s, box-shadow .2s; box-shadow:0 6px 18px color-mix(in srgb, var(--c) 40%, transparent)}
+  .btn:hover{transform:translateY(-2px)} .btn:active{transform:scale(.98)}
+  .btn.ghost{background:var(--card2); color:var(--tx); box-shadow:none} .btn[aria-disabled=true]{opacity:.5; pointer-events:none}
+  .btn svg{width:20px; height:20px}
+  .row{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap} .row .btn{flex:1; min-width:150px; height:48px; font-size:.92rem}
+
+  .bar{position:fixed; left:0; right:0; bottom:0; z-index:20; padding:12px 18px calc(12px + env(safe-area-inset-bottom)); background:color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter:blur(16px); border-top:1px solid var(--line);
+    transform:translateY(110%); transition:transform .5s cubic-bezier(.2,.9,.3,1) .6s}
+  .bar.show{transform:none} .bar .in{max-width:680px; margin:0 auto; display:flex; align-items:center; gap:14px} .bar .tx{flex:1; font-size:.84rem; color:var(--tx2); line-height:1.3} .bar .tx b{display:block; color:var(--tx); font-size:.95rem}
+  .bar .btn{height:48px; padding:0 22px; font-size:.95rem}
+
+  /* ---------- FOOTER ---------- */
+  footer{margin-top:44px; background:linear-gradient(180deg, transparent, var(--c-soft)); border-top:1px solid var(--line); padding:34px 0 calc(34px + env(safe-area-inset-bottom)); text-align:center}
+  body:not(.party) footer{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  footer .lg{display:inline-flex; align-items:center; gap:10px; font-weight:850; font-size:1.05rem} footer .lg img{width:38px; height:38px; border-radius:11px; box-shadow:var(--shadow)}
+  footer p{color:var(--tx2); font-size:.86rem; max-width:32em; margin:10px auto 0}
+  footer .links{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:18px}
+  footer .links a{color:var(--c); font-weight:750; font-size:.84rem; text-decoration:none; padding:8px 15px; border-radius:15px; background:var(--card); border:1px solid var(--line)}
+  footer .small{font-size:.74rem; margin-top:20px; opacity:.8}
+
+  /* ---------- FÉLICITATIONS ---------- */
+  .party .hero{text-align:center; padding-bottom:110px; background:radial-gradient(90% 80% at 50% 0%, color-mix(in srgb, var(--gold) 55%, var(--c)) 0%, transparent 60%), linear-gradient(165deg, var(--c) 10%, var(--c-deep) 100%)}
+  .party .top{justify-content:center}
+  .trophy{font-size:4.2rem; line-height:1; display:block; margin:6px 0 10px; animation:pop 1s cubic-bezier(.2,1.6,.4,1) both, wob 3.2s ease-in-out 1.2s infinite; filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
+  @keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:none}} @keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  .party h1{font-size:clamp(2.2rem,9vw,3.2rem)}
+  .party .sub{margin-top:10px; font-size:1.1rem; opacity:.95}
+  .party .chips{justify-content:center}
+  .bravo{text-align:center; padding:22px; margin-top:14px; font-size:1.02rem; line-height:1.55; background:linear-gradient(135deg, var(--c-soft), var(--card))}
+  .bravo b{color:var(--c)}
+  .medal{font-size:1.5rem}
+  canvas#cf{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:30}
+
+  /* ---------- ANIMATIONS D'ENTRÉE ---------- */
+  .rv{opacity:0; transform:translateY(22px); transition:opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--i,0) * 70ms)}
+  .rv.in,.noanim .rv{opacity:1; transform:none}
+  .hero .wrap > *{animation:up .8s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i,0) * 90ms)} @keyframes up{from{opacity:0; transform:translateY(16px)}}
+  .noanim .hero .wrap > *{animation:none}
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} .rv{opacity:1; transform:none} }
+
+  .center{text-align:center; padding:110px 24px} .center h1{font-size:1.4rem; margin-bottom:8px; color:var(--tx)} .center p{color:var(--tx2); max-width:26em; margin:0 auto}
+  .center .btn{max-width:260px; margin:24px auto 0}
+  .sk{height:92px; border-radius:24px; background:linear-gradient(90deg, var(--card2) 25%, var(--card) 50%, var(--card2) 75%); background-size:200% 100%; animation:sh 1.3s infinite; margin-bottom:12px} @keyframes sh{to{background-position:-200% 0}}
   [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div id="app"><div class="center"><div class="spin"></div><p>Chargement…</p></div></div>
+<div id="app">
+  <div class="hero"><div class="wrap"><div class="top"><div class="brand"><img src="icons/icon-192.png" alt="">Ptask</div></div></div></div>
+  <div class="wrap" style="margin-top:-60px"><div class="sk"></div><div class="sk"></div><div class="sk" style="height:200px"></div></div>
+</div>
 <canvas id="cf" hidden></canvas>
+<script src="vendor/qr.js" onerror="window.__noqr=1"></script>
 <script>
 /* Page publique d'un objectif partagé Ptask — lecture seule, sans compte.
-   Elle n'appelle que la fonction sg_public (prénoms + tâches + avancement ; jamais d'e-mail). */
+   Elle n'appelle que la fonction sg_public (prénoms, tâches, avancement ; jamais d'e-mail). */
 const SB_URL = "https://vwdnyrhijnoujbcwntcc.supabase.co";
 const SB_KEY = "sb_publishable_jOE6eetZdvE4IACTtbZhIQ_Sguuf4EJ";
 const $app = document.getElementById("app");
 const slug = (new URLSearchParams(location.search).get("s") || "").trim().toLowerCase();
 const base = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
-let data = null, timer = null, confettiDone = false;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let data = null, timer = null, firstRender = true, confettiDone = false, filter = "all";
 
+const SVG = {
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+  hand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v7M12 12 8 8.5M12 12l4-3.5M5 14a7 7 0 0 0 14 0"/></svg>',
+  hourglass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></svg>',
+  circle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 3.4"><circle cx="12" cy="12" r="8"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const ico = (name, cls) => { const s = el("span", cls || ""); s.innerHTML = SVG[name]; s.style.display = "inline-flex"; return s; };
 const fmtDate = s => new Date(s + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" });
-const fmtDur = m => m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "") : m + " min";
+const fmtDur = m => !m ? "0 min" : m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "") : m + " min";
 const okColor = c => /^#[0-9A-Fa-f]{6}$/.test(c || "") ? c : "#65558F";
 const plural = (n, a, b) => n + " " + (n > 1 ? b : a);
+const PAL = ["#7C4DFF", "#E91E63", "#00897B", "#F57C00", "#1E88E5", "#8E24AA", "#43A047", "#D84315"];
+const colorFor = n => { let h = 0; for (const ch of n || "?") h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; };
+const avatar = (name, size) => { const a = el("div", "av", (name || "?").trim().charAt(0).toUpperCase()); a.style.background = colorFor(name); if (size){ a.style.width = a.style.height = size + "px"; } return a; };
+const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
 
 async function fetchGoal(){
   const r = await fetch(SB_URL + "/rest/v1/rpc/sg_public", {
@@ -85,112 +207,219 @@ async function fetchGoal(){
   if (!r.ok) throw new Error("http " + r.status);
   return r.json();
 }
-function message(title, text, spin){
+function message(title, text){
+  document.body.classList.remove("party");
   $app.replaceChildren();
   const c = el("div", "center");
-  if (spin) c.appendChild(el("div", "spin"));
   c.append(el("h1", "", title), el("p", "", text));
-  const a = el("a", "btn ghost", "Ouvrir Ptask"); a.href = base; a.style.maxWidth = "260px"; a.style.margin = "22px auto 0";
-  if (!spin) c.appendChild(a);
+  const a = el("a", "btn", "Ouvrir Ptask"); a.href = base; c.appendChild(a);
   $app.appendChild(c);
 }
-function shareBtn(label, url, title){
-  const b = el("button", "btn ghost", label);
+function shareBtn(label, url, title, ghost){
+  const b = el("button", "btn" + (ghost ? " ghost" : "")); b.append(ico("share"), document.createTextNode(label));
   b.onclick = async () => {
     try { if (navigator.share){ await navigator.share({ title, text:title, url }); return; } } catch(e){ if (e && e.name === "AbortError") return; }
-    try { await navigator.clipboard.writeText(url); b.textContent = "Lien copié ✓"; setTimeout(() => b.textContent = label, 2000); }
+    try { await navigator.clipboard.writeText(url); b.lastChild.textContent = "Lien copié ✓"; setTimeout(() => b.lastChild.textContent = label, 2000); }
     catch(e){ prompt("Copie ce lien :", url); }
   };
   return b;
 }
-function hero(g, party){
+function qrSvg(url){
+  if (window.__noqr || typeof qrcode === "undefined") return null;
+  try { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize:5, margin:1, scalable:true }); } catch(e){ return null; }
+}
+const rv = (node, i) => { node.classList.add("rv"); node.style.setProperty("--i", i || 0); return node; };
+
+function hero(g, st, party){
   const h = el("div", "hero"), w = el("div", "wrap");
-  const br = el("div", "brand"); const im = el("img"); im.src = "icons/icon-192.png"; im.alt = ""; br.append(im, el("span", "", "Ptask · objectif partagé"));
-  if (party){ w.append(el("span", "emoji", "🎉")); }
-  else w.append(br);
-  w.append(el("h1", "", party ? "Félicitations !" : g.name));
-  if (party){ const p = el("p", "desc", "L'objectif « " + g.name + " » est réalisé"); p.style.fontSize = "1.05rem"; w.append(p); }
-  else if (g.description) w.append(el("p", "desc", g.description));
-  const m = el("div", "meta"); if (party) m.style.justifyContent = "center";
-  if (g.status === "done" && g.done_at) m.append(el("span", "pill", "Terminé le " + new Date(g.done_at).toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" })));
-  else if (g.due) m.append(el("span", "pill", "Pour le " + fmtDate(g.due)));
-  if (m.children.length) w.append(m);
-  h.appendChild(w); return h;
+  h.append(el("i", "blob b1"), el("i", "blob b2"));
+  const top = el("div", "top"), br = el("div", "brand"); const im = el("img"); im.src = "icons/icon-192.png"; im.alt = "";
+  br.append(im, document.createTextNode("Ptask"));
+  top.appendChild(br);
+  if (!party){ const t = el("span", "tag"); t.append(el("i"), document.createTextNode("Objectif partagé")); top.appendChild(t); }
+  top.style.setProperty("--i", 0); w.appendChild(top);
+  if (party){
+    const tr = el("span", "trophy", "🏆"); tr.style.setProperty("--i", 1); w.appendChild(tr);
+    const t = el("h1", "", "Félicitations !"); t.style.setProperty("--i", 2); w.appendChild(t);
+    const s = el("p", "sub", "L'objectif « " + g.name + " » est réalisé"); s.style.setProperty("--i", 3); w.appendChild(s);
+  } else {
+    const t = el("h1", "", g.name); t.style.setProperty("--i", 1); w.appendChild(t);
+    if (g.description){ const d = el("p", "desc", g.description); d.style.setProperty("--i", 2); w.appendChild(d); }
+  }
+  const chips = el("div", "chips"); chips.style.setProperty("--i", 3);
+  const pill = (ic, txt) => { const p = el("span", "pill"); p.append(ico(ic), document.createTextNode(txt)); chips.appendChild(p); };
+  if (party && g.done_at) pill("flag", "Terminé le " + new Date(g.done_at).toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" }));
+  else if (g.due) pill("cal", "Pour le " + fmtDate(g.due));
+  pill("users", plural(g.members.length, "participant", "participants") + (party ? "" : " / " + g.capacity));
+  w.appendChild(chips);
+  if (!party && g.members.length){
+    const stack = el("div", "stack"); stack.style.setProperty("--i", 4);
+    g.members.slice(0, 6).forEach(m => stack.appendChild(avatar(m.name)));
+    stack.appendChild(el("span", "t", g.members.map(m => m.name).slice(0, 2).join(", ") + (g.members.length > 2 ? " et " + (g.members.length - 2) + " autre" + (g.members.length > 3 ? "s" : "") : "") + " dans l'aventure"));
+    w.appendChild(stack);
+  }
+  h.appendChild(w);
+  const wave = document.createElementNS("http://www.w3.org/2000/svg", "svg"); wave.setAttribute("class", "wave"); wave.setAttribute("viewBox", "0 0 1440 54"); wave.setAttribute("preserveAspectRatio", "none");
+  const pth = document.createElementNS("http://www.w3.org/2000/svg", "path"); pth.setAttribute("d", "M0 30C240 60 480 0 720 22s480 38 720 4V54H0z"); wave.appendChild(pth); h.appendChild(wave);
+  return h;
+}
+function stats(g, st, party){
+  const wrap = el("div", "wrap pull");
+  const pr = el("div", "card prog"); rv(pr, 0);
+  const ring = el("div", "ring"), R = 44, C = 2 * Math.PI * R;
+  ring.innerHTML = `<svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="${R}"/><circle class="fg" cx="50" cy="50" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}"/></svg>`;
+  const pb = el("b"); const pn = el("span", "", "0"); pn.dataset.count = st.pct; pb.append(pn, el("small", "", "%")); ring.appendChild(pb);
+  ring.dataset.off = (C * (1 - st.pct / 100)).toFixed(1);
+  const lines = el("div", "lines");
+  const ln = (color, label, n) => { const d = el("div", "ln"); const dt = el("i", "dot"); dt.style.background = color; const b = el("b", "", String(n)); d.append(dt, b, document.createTextNode(label)); return d; };
+  lines.append(ln("var(--c)", " validée" + (st.val > 1 ? "s" : ""), st.val), ln("var(--gold)", " en attente de validation", st.sub), ln("#9E9AA8", " en cours", st.taken), ln("var(--ok)", " libre" + (st.free > 1 ? "s" : ""), st.free));
+  pr.append(ring, lines); wrap.appendChild(pr);
+
+  const grid = el("div", "stats");
+  const card = (ic, n, small, label, i) => { const c = el("div", "card stat"); rv(c, i); const ib = el("div", "ic"); ib.innerHTML = SVG[ic]; const nn = el("div", "n"); if (typeof n === "number"){ const s = el("span", "", "0"); s.dataset.count = n; nn.appendChild(s); } else nn.appendChild(document.createTextNode(n)); if (small) nn.appendChild(el("small", "", small)); c.append(ib, nn, el("div", "l", label)); grid.appendChild(c); };
+  card("users", g.members.length, " / " + g.capacity, "participants", 1);
+  card("check", st.val, " / " + st.total, "tâches validées", 2);
+  card("clock", fmtDur(st.minDone), st.minTotal ? " / " + fmtDur(st.minTotal) : "", "temps accompli", 3);
+  if (party){ const d = g.done_at && g.created_at ? Math.max(1, daysBetween(g.created_at, g.done_at)) : null; card("flag", d != null ? d : "—", d != null ? " jour" + (d > 1 ? "s" : "") : "", "pour y arriver", 4); }
+  else if (g.due){ const d = daysBetween(new Date().toISOString().slice(0, 10), g.due); card("cal", d > 0 ? "J-" + d : d === 0 ? "Aujourd'hui" : "+" + Math.abs(d) + " j", "", d >= 0 ? "avant l'échéance" : "après l'échéance", 4); }
+  else card("hand", Math.round(st.total ? (st.total - st.free) / st.total * 100 : 0), " %", "des tâches prises", 4);
+  wrap.appendChild(grid);
+  return wrap;
+}
+function people(g, st, party){
+  const sec = el("div"); sec.append((() => { const h = el("h2", "", party ? "Ceux qui l'ont fait" : "Participants"); h.appendChild(el("span", "cnt", g.members.length + (party ? "" : " / " + g.capacity))); return rv(h, 0); })());
+  const list = el("div", "people");
+  const medals = ["🥇", "🥈", "🥉"];
+  const sorted = party ? [...g.members].sort((a, b) => b.validated - a.validated) : g.members;
+  sorted.forEach((m, i) => {
+    const assigned = g.tasks.filter(t => t.assignee_name === m.name).length, pct = assigned ? Math.round(m.validated / assigned * 100) : 0;
+    const r = el("div", "card who"); rv(r, i + 1);
+    const t = el("div", "t"), b = el("b", "", m.name); if (m.role === "admin") b.appendChild(el("span", "crown", "ADMIN"));
+    const small = el("small", "", party ? plural(m.validated, "tâche accomplie", "tâches accomplies") : (assigned ? m.validated + "/" + assigned + " tâche" + (assigned > 1 ? "s" : "") + " validée" + (m.validated > 1 ? "s" : "") : "Pas encore de tâche"));
+    t.append(b, small);
+    if (assigned){ const mn = el("div", "mini"), f = el("i"); f.dataset.w = pct; mn.appendChild(f); t.appendChild(mn); }
+    r.append(avatar(m.name, 44), t);
+    if (party && m.validated > 0 && i < 3 && g.members.length > 1) r.appendChild(el("span", "medal", medals[i]));
+    list.appendChild(r);
+  });
+  if (!party) for (let i = 0; i < Math.min(Math.max(0, g.capacity - g.members.length), 6); i++){
+    const f = el("div", "free"); rv(f, g.members.length + i + 1); const a = el("div", "av"); a.innerHTML = SVG.plus; a.firstChild.style.width = "16px"; f.append(a, document.createTextNode("Place disponible"));
+    list.appendChild(f);
+  }
+  sec.appendChild(list); return sec;
+}
+function taskList(g, st, party){
+  const sec = el("div");
+  const h = el("h2", "", party ? "Ce qui a été accompli" : "Les tâches"); h.appendChild(el("span", "cnt", String(g.tasks.length))); sec.appendChild(rv(h, 0));
+  if (!party){
+    const tabs = el("div", "tabs"); rv(tabs, 1);
+    [["all", "Toutes", g.tasks.length], ["free", "Libres", st.free], ["prog", "En cours", st.taken + st.sub], ["val", "Validées", st.val]].forEach(([k, l, n]) => {
+      const b = el("button", "tab" + (filter === k ? " on" : ""), l + " · " + n); b.onclick = () => { filter = k; render(); const t = document.getElementById("tasks"); if (t) t.scrollIntoView({ block:"nearest" }); }; tabs.appendChild(b);
+    }); sec.appendChild(tabs);
+  }
+  const list = el("div", "tasks"); list.id = "tasks";
+  const vis = party ? g.tasks : g.tasks.filter(t => filter === "all" || (filter === "free" && !t.assignee_name && t.status === "todo") || (filter === "prog" && t.assignee_name && t.status !== "validated") || (filter === "val" && t.status === "validated"));
+  if (!vis.length) list.appendChild(el("div", "empty", "Rien dans cette catégorie pour l'instant."));
+  vis.forEach((t, i) => {
+    const kind = t.status === "validated" ? "val" : t.status === "submitted" ? "sub" : t.assignee_name ? "taken" : "free";
+    const r = el("div", "card task " + kind); rv(r, Math.min(i, 8) + 2);
+    const tk = el("div", "tk"); tk.innerHTML = SVG[kind === "val" ? "check" : kind === "sub" ? "hourglass" : kind === "taken" ? "user" : "circle"];
+    const tt = el("div", "t"); tt.appendChild(el("b", "", t.title));
+    const sub = [t.dur ? fmtDur(t.dur) : "", kind === "val" ? "validée" + (t.assignee_name ? " · " + t.assignee_name : "") : kind === "sub" ? "à valider · " + t.assignee_name : kind === "taken" ? "pris par " + t.assignee_name : "libre", t.notes || ""].filter(Boolean).join(" · ");
+    tt.appendChild(el("small", "", sub)); r.append(tk, tt);
+    if (kind === "free" && !party){ const a = el("a", "take", "Prendre"); a.href = base + "index.html?join=" + encodeURIComponent(slug) + "&task=" + t.id; r.appendChild(a); }
+    list.appendChild(r);
+  });
+  sec.appendChild(list); return sec;
+}
+function joinCard(g, free, link){
+  const c = el("div", "card join"); rv(c, 0);
+  const svg = qrSvg(link);
+  if (svg){ const q = el("div", "qr"); q.innerHTML = svg; c.appendChild(q); }
+  const tx = el("div"); tx.append(el("h3", "", free ? "Rejoins l'équipe" : "Objectif complet"), el("p", "", free ? "Scanne le code ou appuie sur le bouton. Il faut un compte Ptask (gratuit) pour participer." : "Toutes les places sont prises. Demande à l'administrateur d'en ouvrir une."));
+  const row = el("div", "row");
+  const j = el("a", "btn"); j.append(ico("plus"), document.createTextNode(free ? "Rejoindre" : "Complet")); j.href = base + "index.html?join=" + encodeURIComponent(slug); if (!free) j.setAttribute("aria-disabled", "true");
+  row.append(j, shareBtn("Partager", link, g.name, true)); tx.appendChild(row); c.appendChild(tx); return c;
+}
+function footer(){
+  const f = el("footer"), w = el("div", "wrap");
+  const lg = el("div", "lg"); const im = el("img"); im.src = "icons/icon-192.png"; im.alt = ""; lg.append(im, document.createTextNode("Ptask")); rv(lg, 0);
+  const p = el("p", "", "Organise tes journées sans te laisser déborder : tâches, habitudes, objectifs et projets à plusieurs, dans une app qui s'installe sur ton téléphone."); rv(p, 1);
+  const links = el("div", "links"); rv(links, 2);
+  [["Ouvrir Ptask", base], ["Créer mon objectif", base + "index.html"]].forEach(([l, h]) => { const a = el("a", "", l); a.href = h; links.appendChild(a); });
+  const sm = el("p", "small", "Page publique : seuls le nom de l'objectif, les tâches et les prénoms sont visibles. Aucun e-mail. © " + new Date().getFullYear() + " Ptask"); rv(sm, 3);
+  w.append(lg, p, links, sm); f.appendChild(w); return f;
 }
 function render(){
-  const g = data, color = okColor(g.color);
+  const g = data, color = okColor(g.color), done = g.status === "done", link = location.href.split("#")[0];
   document.documentElement.style.setProperty("--c", color);
   document.querySelector('meta[name=theme-color]').content = color;
-  document.title = (g.status === "done" ? "🎉 " : "") + g.name + " · Ptask";
-  const done = g.status === "done";
-  const total = g.tasks.length, val = g.tasks.filter(t => t.status === "validated").length, pct = total ? Math.round(val / total * 100) : 0;
-  const free = Math.max(0, g.capacity - g.members.length);
-  $app.replaceChildren(); $app.className = done ? "party" : "";
-  $app.appendChild(hero(g, done));
+  document.title = (done ? "🎉 " : "") + g.name + " · Ptask";
+  document.body.classList.toggle("party", done);
+  document.body.classList.toggle("noanim", !firstRender);
+  const total = g.tasks.length, val = g.tasks.filter(t => t.status === "validated").length, sub = g.tasks.filter(t => t.status === "submitted").length;
+  const taken = g.tasks.filter(t => t.assignee_name && t.status === "todo").length, free = g.tasks.filter(t => !t.assignee_name && t.status === "todo").length;
+  const st = { total, val, sub, taken, free, pct:total ? Math.round(val / total * 100) : 0,
+    minTotal:g.tasks.reduce((a, t) => a + (t.dur || 0), 0), minDone:g.tasks.filter(t => t.status === "validated").reduce((a, t) => a + (t.dur || 0), 0) };
+  const places = Math.max(0, g.capacity - g.members.length);
+  const y = window.scrollY;
+  $app.replaceChildren();
+  $app.appendChild(hero(g, st, done));
+  $app.appendChild(stats(g, st, done));
   const w = el("div", "wrap");
-
-  const pr = el("div", "prog"), top = el("div", "top");
-  top.append(el("span", "", done ? "Tout est validé" : plural(val, "tâche validée", "tâches validées") + " sur " + total), el("span", "", pct + " %"));
-  const bar = el("div", "bar"), fill = el("i"); fill.style.width = pct + "%"; bar.appendChild(fill); pr.append(top, bar);
-  w.appendChild(pr);
-
   if (done){
-    w.appendChild(el("h2", "", "Ceux qui l'ont fait"));
-    const medals = ["🥇", "🥈", "🥉"];
-    [...g.members].sort((a, b) => b.validated - a.validated).forEach((m, i) => {
-      const r = el("div", "who"), av = el("div", "av", (m.name || "?").trim().charAt(0).toUpperCase());
-      const t = el("div", "t"); t.append(el("b", "", m.name), el("small", "", (m.role === "admin" ? "Administrateur · " : "") + plural(m.validated, "tâche accomplie", "tâches accomplies")));
-      r.append(av, t); if (m.validated > 0 && i < 3 && g.members.length > 1) r.append(el("span", "medal", medals[i]));
-      w.appendChild(r);
-    });
-    const msg = el("p", "note", "Bravo à toute l'équipe : chacun a joué son rôle. 👏"); msg.style.fontSize = ".95rem"; msg.style.margin = "18px 0 0"; w.appendChild(msg);
-    w.appendChild(el("h2", "", "Ce qui a été accompli"));
-    g.tasks.forEach(t => { const r = el("div", "task v"), tt = el("div", "t"); tt.append(el("b", "", t.title)); if (t.assignee_name) tt.append(el("small", "", "par " + t.assignee_name)); r.append(tt, el("span", "st val", "✓")); w.appendChild(r); });
-    w.appendChild(shareBtn("Partager les félicitations", location.href.split("#")[0], "Félicitations ! " + g.name));
-    const a = el("a", "btn ghost", "Créer mon propre objectif avec Ptask"); a.href = base; w.appendChild(a);
+    const names = [...g.members].sort((a, b) => b.validated - a.validated).map(m => m.name);
+    const b = el("div", "card bravo"); rv(b, 0);
+    b.innerHTML = ""; b.append(document.createTextNode("Bravo "), ...names.flatMap((n, i) => { const s = el("b", "", n); return i === 0 ? [s] : [document.createTextNode(i === names.length - 1 ? " et " : ", "), s]; }), document.createTextNode(" ! Chacun a joué son rôle et l'objectif est atteint. 👏"));
+    w.append(b, people(g, st, true), taskList(g, st, true));
+    const row = el("div", "row"); rv(row, 0); row.style.marginTop = "26px";
+    const open = el("a", "btn ghost"); open.textContent = "Créer mon propre objectif"; open.href = base;
+    row.append(shareBtn("Partager les félicitations", link, "🎉 Félicitations ! " + g.name), open); w.appendChild(row);
   } else {
-    w.appendChild(el("h2", "", "Participants · " + g.members.length + " / " + g.capacity));
-    const ch = el("div", "chips");
-    g.members.forEach(m => { const c = el("span", "chip", m.name); if (m.role === "admin") c.appendChild(el("b", "", "ADMIN")); ch.appendChild(c); });
-    for (let i = 0; i < Math.min(free, 12); i++) ch.appendChild(el("span", "chip free", "place libre"));
-    w.appendChild(ch);
-
-    w.appendChild(el("h2", "", "Les tâches · " + total));
-    const full = free === 0;
-    g.tasks.forEach(t => {
-      const r = el("div", "task" + (t.status === "validated" ? " v" : "")), tt = el("div", "t");
-      tt.append(el("b", "", t.title));
-      const sub = [t.dur ? fmtDur(t.dur) : "", t.notes || ""].filter(Boolean).join(" · "); if (sub) tt.append(el("small", "", sub));
-      r.appendChild(tt);
-      if (t.status === "validated") r.append(el("span", "st val", "✓ " + (t.assignee_name || "")));
-      else if (t.status === "submitted") r.append(el("span", "st sub", "À valider · " + (t.assignee_name || "")));
-      else if (t.assignee_name) r.append(el("span", "st taken", t.assignee_name));
-      else {
-        r.append(el("span", "st free", "Libre"));
-        if (!full || g.members.length){ const a = el("a", "take", "Prendre"); a.href = base + "index.html?join=" + encodeURIComponent(slug) + "&task=" + t.id; r.append(a); }
-      }
-      w.appendChild(r);
-    });
-    const j = el("a", "btn", full ? "Objectif complet" : "Rejoindre cet objectif"); j.href = base + "index.html?join=" + encodeURIComponent(slug);
-    if (full) j.setAttribute("aria-disabled", "true");
-    w.appendChild(j);
-    w.appendChild(el("p", "note", full ? "Toutes les places sont prises." : plural(free, "place disponible", "places disponibles") + " · il faut un compte Ptask (gratuit) pour participer"));
-    w.appendChild(shareBtn("Partager cet objectif", location.href.split("#")[0], g.name));
+    w.append(people(g, st, false), taskList(g, st, false), joinCard(g, places > 0, link));
   }
-  $app.appendChild(w);
-  if (done && !confettiDone){ confettiDone = true; confetti(); }
+  $app.appendChild(w); $app.appendChild(footer());
+  if (!done){
+    const bar = el("div", "bar"), inn = el("div", "in");
+    const tx = el("div", "tx"); tx.append(el("b", "", places ? plural(places, "place disponible", "places disponibles") : "Objectif complet"), document.createTextNode(plural(free, "tâche libre", "tâches libres")));
+    const j = el("a", "btn"); j.textContent = places ? "Rejoindre" : "Complet"; j.href = base + "index.html?join=" + encodeURIComponent(slug); if (!places) j.setAttribute("aria-disabled", "true");
+    inn.append(tx, j); bar.appendChild(inn); document.body.querySelectorAll(".bar").forEach(b => b.remove()); document.body.appendChild(bar);
+    requestAnimationFrame(() => setTimeout(() => bar.classList.add("show"), 50));
+  } else document.body.querySelectorAll(".bar").forEach(b => b.remove());
+  reveal(); if (!firstRender) window.scrollTo(0, y);
+  if (done && !confettiDone){ confettiDone = true; setTimeout(confetti, 400); }
+  firstRender = false;
 }
-/* confettis légers (désactivés si l'utilisateur préfère moins d'animations) */
+/* révélation au défilement, compteurs, anneaux et barres animés */
+function runCounters(root){
+  root.querySelectorAll("[data-count]").forEach(n => {
+    const target = +n.dataset.count; if (n.dataset.done) return; n.dataset.done = 1;
+    if (reduce || !firstRenderAnim) { n.textContent = target; return; }
+    const t0 = performance.now(), dur = 1100;
+    (function tick(t){ const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); n.textContent = Math.round(target * e); if (p < 1) requestAnimationFrame(tick); })(t0);
+  });
+  root.querySelectorAll(".ring").forEach(r => { const fg = r.querySelector(".fg"); if (fg) requestAnimationFrame(() => fg.style.strokeDashoffset = r.dataset.off); });
+  root.querySelectorAll(".mini i").forEach(i => requestAnimationFrame(() => i.style.width = i.dataset.w + "%"));
+}
+let firstRenderAnim = true;
+function reveal(){
+  const items = [...document.querySelectorAll(".rv")];
+  firstRenderAnim = !document.body.classList.contains("noanim");
+  if (!("IntersectionObserver" in window) || reduce || !firstRenderAnim){ items.forEach(i => i.classList.add("in")); runCounters(document); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); runCounters(e.target); io.unobserve(e.target); } }), { threshold:.12 });
+  items.forEach(i => io.observe(i));
+  setTimeout(() => runCounters(document), 1500);
+}
 function confetti(){
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const cv = document.getElementById("cf"), ctx = cv.getContext("2d"); cv.hidden = false;
-  const W = cv.width = innerWidth, H = cv.height = innerHeight, cols = ["#FFC107", "#E91E63", "#03A9F4", "#4CAF50", "#9C27B0", "#FF5722"];
-  const P = Array.from({ length:140 }, () => ({ x:Math.random() * W, y:-20 - Math.random() * H * .6, r:4 + Math.random() * 6, c:cols[(Math.random() * cols.length) | 0], vy:2 + Math.random() * 3.5, vx:-1.5 + Math.random() * 3, a:Math.random() * 6, va:-.2 + Math.random() * .4 }));
+  if (reduce) return;
+  const cv = document.getElementById("cf"), ctx = cv.getContext("2d"); if (!ctx) return; cv.hidden = false;
+  const W = cv.width = innerWidth, H = cv.height = innerHeight, cols = ["#FFC107", "#E91E63", "#03A9F4", "#4CAF50", "#9C27B0", "#FF5722", "#fff"];
+  const P = Array.from({ length:170 }, () => ({ x:Math.random() * W, y:-20 - Math.random() * H * .7, r:5 + Math.random() * 7, c:cols[(Math.random() * cols.length) | 0], vy:2 + Math.random() * 3.5, vx:-1.5 + Math.random() * 3, a:Math.random() * 6, va:-.2 + Math.random() * .4 }));
   let f = 0;
   (function tick(){
     ctx.clearRect(0, 0, W, H);
     P.forEach(p => { p.y += p.vy; p.x += p.vx + Math.sin(p.a) * .8; p.a += p.va; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore(); });
-    if (++f < 260) requestAnimationFrame(tick); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; }
+    if (++f < 300) requestAnimationFrame(tick); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; }
   })();
 }
 async function load(first){
@@ -198,6 +427,7 @@ async function load(first){
   try {
     const g = await fetchGoal();
     if (!g){ clearInterval(timer); message("Objectif introuvable", "Ce lien n'existe pas ou l'objectif a été supprimé."); return; }
+    const sig = JSON.stringify(g); if (data && sig === JSON.stringify(data)) return;
     data = g; render();
   } catch(e){
     if (first) message("Connexion impossible", "Vérifie ta connexion internet puis recharge la page.");
