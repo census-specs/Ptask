@@ -589,6 +589,30 @@
   .news-item .ic{width:40px; height:40px; border-radius:12px; background:var(--primary-container); color:var(--on-primary-container); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
   .news-item .ic svg{width:20px; height:20px;} .news-item b{display:block; font-size:.92rem;} .news-item span{font-size:.8rem; color:var(--on-surface-variant); line-height:1.45; display:block; margin-top:1px;}
   .about-logo{width:72px; height:72px; border-radius:22px; margin:4px auto 10px; display:block;}
+
+  /* ============ v1.5 : objectifs partagés ============ */
+  .btn-mini svg{width:16px; height:16px; display:block;}
+  .sg-t .acts .btn-mini[data-sg=edit-task]{width:34px; padding:0; display:flex; align-items:center; justify-content:center;}
+  .sg-hint{display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border-radius:20px; background:var(--secondary-container); color:var(--on-secondary-container); margin-bottom:14px; font-size:.86rem; line-height:1.45;}
+  .sg-hint svg{width:22px; height:22px; flex-shrink:0;} .sg-hint b{display:block; margin-bottom:2px;}
+  .sg-acts{display:flex; gap:8px; margin:0 0 14px; flex-wrap:wrap;} .sg-acts .btn-mini{height:38px; display:inline-flex; align-items:center; gap:6px;} .sg-acts svg{width:16px; height:16px;}
+  .sg-badge{display:inline-block; font-size:.66rem; font-weight:800; letter-spacing:.4px; padding:2px 8px; border-radius:8px; background:var(--primary-container); color:var(--on-primary-container); margin-left:6px; vertical-align:middle;}
+  .sg-badge.warn{background:var(--tertiary-container); color:var(--on-tertiary-container);} .sg-badge.ok{background:#DDF3DD; color:#2E7D32;}
+  .sg-t{display:flex; flex-direction:column; gap:8px; padding:12px 0; border-bottom:1px solid var(--outline-variant);}
+  .sg-t .row1{display:flex; align-items:center; gap:10px;} .sg-t .nm{flex:1; min-width:0; font-weight:650; font-size:.92rem; overflow-wrap:anywhere;} .sg-t .nm small{display:block; font-weight:500; font-size:.74rem; color:var(--on-surface-variant);}
+  .sg-t.v .nm{text-decoration:line-through; opacity:.6;}
+  .sg-st{font-size:.72rem; font-weight:700; padding:4px 10px; border-radius:11px; background:var(--surface-container-high); color:var(--on-surface-variant); white-space:nowrap;}
+  .sg-st.free{background:#DDF3DD; color:#2E7D32;} .sg-st.sub{background:#FFE9BF; color:#8A5A00;} .sg-st.val{background:var(--primary); color:var(--on-primary);}
+  .sg-t .acts{display:flex; gap:8px; flex-wrap:wrap;} .sg-t .acts .btn-mini{height:34px;}
+  .sg-note{font-size:.78rem; color:var(--error); font-weight:600;}
+  .sg-share{background:var(--surface-container); border-radius:20px; padding:14px; margin:6px 0 4px;}
+  .sg-link{display:flex; gap:8px; align-items:center;} .sg-link input{flex:1; min-width:0; font-size:.78rem; padding:10px 12px; border-radius:12px; border:1px solid var(--outline-variant); background:var(--surface-container-lowest); color:var(--on-surface);}
+  .sg-qr{background:#fff; border-radius:16px; padding:10px; width:220px; max-width:100%; margin:12px auto 0;} .sg-qr svg{display:block; width:100%; height:auto;}
+  .sg-done{text-align:center; padding:16px; border-radius:22px; background:linear-gradient(135deg,var(--primary-container),var(--tertiary-container)); color:var(--on-primary-container); margin:8px 0 12px;} .sg-done .em{font-size:2.4rem;} .sg-done b{display:block; font-size:1.1rem; margin:4px 0;}
+  .sg-mem{display:flex; flex-wrap:wrap; gap:8px;} .sg-mem .m{display:flex; align-items:center; gap:6px; background:var(--surface-container); border-radius:16px; padding:6px 12px; font-size:.84rem; font-weight:600;}
+  .sg-mem .m button{width:20px; height:20px; border-radius:50%; font-size:.7rem; background:var(--surface-container-high); color:var(--on-surface-variant);}
+  .sg-mem .m.free{background:transparent; border:1.5px dashed var(--outline-variant); color:var(--on-surface-variant); font-weight:500;}
+  .stepper{display:flex; align-items:center; gap:14px;} .stepper button{width:40px; height:40px; border-radius:50%; background:var(--secondary-container); color:var(--on-secondary-container); font-size:1.3rem; font-weight:700;} .stepper b{min-width:34px; text-align:center; font-size:1.3rem;}
 </style>
 </head>
 <body>
@@ -646,6 +670,7 @@
 </div>
 
 <script src="vendor/supabase.js"></script>
+<script src="vendor/qr.js"></script>
 <script>
 "use strict";
 /* ================= Plateforme (iOS : barre du bas façon Apple, uniquement en mode app) ================= */
@@ -1172,6 +1197,7 @@ function todayHTML(){
     <div class="pc-foot">${loadPill(L)}${L.state === "over" && light.length ? `<button class="btn-mini" data-action="lighten">Reporter ${light.length} tâche${light.length > 1 ? "s" : ""}</button>` : ""}</div>
   </div>`;
 
+  html += sharedBanner();
   { const r = S.reviews[curMonday()];
     if (r && r.intent) html += `<div class="intent-card ${fa(1)}">${I.target}<div><b>Cap de la semaine</b>${esc(r.intent)}</div></div>`; }
   if (ritualDue()) html += `
@@ -1327,12 +1353,14 @@ function goalStats(g){
   return { ts, done, hs, next, pct: ts.length ? Math.round(done / ts.length * 100) : 0 };
 }
 function renderGoals(){
+  if (SBUSER && Date.now() - SH.t > 20000){ SH.t = Date.now(); loadShared(); }
+  const shb = sharedBlockHTML();
   if (!S.goals.length){
-    $("#view").innerHTML = `<div class="empty ${fa(0)}">${I.target}<div class="t">Aucun objectif</div>Un objectif relie tes tâches et tes habitudes à ce qui compte vraiment pour toi.<br><button class="btn-mini" data-action="fab">Nouvel objectif</button></div>`;
+    $("#view").innerHTML = shb + `<div class="empty ${fa(0)}">${I.target}<div class="t">Aucun objectif</div>Un objectif relie tes tâches et tes habitudes à ce qui compte vraiment pour toi.<br><button class="btn-mini" data-action="fab">Nouvel objectif</button></div>`;
     return;
   }
   const t = today();
-  $("#view").innerHTML = sec("Mes objectifs", S.goals.length) + S.goals.map((g, i) => {
+  $("#view").innerHTML = shb + sec("Mes objectifs", S.goals.length) + S.goals.map((g, i) => {
     const st = goalStats(g);
     const late = g.due && g.due < t;
     return `
@@ -1481,7 +1509,7 @@ function openSheet(html, keep){
 let authOpen = false, TD = null;
 function closeSheet(){
   if (SY.blocked) return;
-  TD = null; RT = null;
+  TD = null; RT = null; SH.cur = null; SH.mode = ""; SH.qr = false;
   if (authOpen){ authOpen = false; $("#onboard").classList.add("open"); }
   sheet.classList.remove("open"); scrim.classList.remove("open"); sheet.onclick = null;
 }
@@ -2549,8 +2577,13 @@ function handleGo(g){
 
 
 /* ================= Version, nouveautés, à propos ================= */
-const APP_VERSION = "1.4";
+const APP_VERSION = "1.5";
 const NEWS = [
+  { v:"1.5", title:"Des objectifs à plusieurs", items:[
+    [I.user, "Objectifs partagés", "Crée un objectif, fixe le nombre de personnes et ajoute les tâches. Tu es l'administrateur."],
+    [I.tag, "Lien et QR code", "Une page publique avec le détail, les tâches et qui fait quoi. On y rejoint l'objectif."],
+    [I.check, "Validation par l'admin", "On marque « terminé », l'admin valide. Les tâches validées font avancer l'objectif."],
+    [I.star, "Page de félicitations", "À la fin, un lien de félicitations à partager : tout le monde voit le travail accompli."] ] },
   { v:"1.4", title:"Ta journée, heure par heure", items:[
     [I.cal, "Vue « Journée »", "Tes tâches sur une grille horaire. « Planifier » range celles sans heure dans tes créneaux libres."],
     [I.timer, "Minuteur de concentration", "Lance une session sur une tâche et compare le temps prévu au temps réel."],
@@ -2579,6 +2612,370 @@ function openAbout(){
   $("#ab-news").addEventListener("click", openNews);
   $("#ab-back").addEventListener("click", () => openSettings(false));
 }
+
+
+/* ================= Objectifs partagés ================= */
+const SH = { list:[], err:"", cur:null, mode:"", loading:false, qr:false, t:0, cacheUid:null };
+try { const c = JSON.parse(localStorage.getItem("ptask-shared") || "null"); if (c && Array.isArray(c.list)){ SH.list = c.list; SH.cacheUid = c.uid || null; } } catch(e){}
+const saveSH = () => { try { localStorage.setItem("ptask-shared", JSON.stringify({ uid:SBUSER ? SBUSER.id : null, list:SH.list })); } catch(e){} };
+const appBase = () => /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/[^/]*$/, "") : location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
+const pubUrl = slug => appBase() + "p.html?s=" + encodeURIComponent(slug);
+const myName = () => (((S.account && S.account.firstName) || S.username || (SBUSER && SBUSER.email ? SBUSER.email.split("@")[0] : "") || "Membre") + "").trim().split(/\s+/)[0].slice(0, 40);
+const sgGoal = id => SH.list.find(g => g.id === id);
+const sgStats = g => { const ts = g.tasks, v = ts.filter(t => t.status === "validated").length; return { n:ts.length, v, pct:ts.length ? Math.round(v / ts.length * 100) : 0, sub:ts.filter(t => t.status === "submitted").length }; };
+function sgErr(e){
+  const m = String((e && e.message) || e || "");
+  if (/Could not find the function|schema cache|does not exist/i.test(m)) return "Base à mettre à jour : exécute ptask-supabase-v3.sql dans Supabase";
+  if (/network|fetch|failed to|load failed/i.test(m)) return "Connexion nécessaire pour les objectifs partagés";
+  if (/JWT|not authenticated/i.test(m)) return "Reconnecte-toi à ton compte";
+  return m || "Une erreur est survenue";
+}
+async function sgCall(fn, args){
+  if (!sb || !SBUSER){ toast("Connecte-toi à ton compte Ptask d'abord"); return null; }
+  try { const { data, error } = await sb.rpc(fn, args || {}); if (error) throw error; return (data == null || data === "") ? true : data; }
+  catch(e){ toast(sgErr(e)); return null; }
+}
+function sgUpsert(g){
+  const i = SH.list.findIndex(x => x.id === g.id), was = i >= 0 ? SH.list[i].status : null;
+  if (i >= 0) SH.list[i] = g; else SH.list.unshift(g);
+  saveSH(); sgRefreshUI(false);
+  if (was === "open" && g.status === "done") sgCelebrate(g);
+}
+function sgCelebrate(g){
+  toast("🎉 Objectif réalisé ! Partage le lien de félicitations");
+  if (SH.cur === g.id && SH.mode === "detail") return;
+  if (!sheet.classList.contains("open")) openSharedGoal(g.id);
+}
+function sgRefreshUI(fromLoad){
+  if (SH.cur && SH.mode === "detail" && sheet.classList.contains("open")){
+    if (sgGoal(SH.cur)) openSharedGoal(SH.cur, true); else { SH.cur = null; closeSheet(); toast("Cet objectif n'est plus disponible"); }
+  } else if (!sheet.classList.contains("open")){
+    if (S.view === "goals") renderGoals();
+    else if (S.view === "tasks" && S.filter === "today") renderTasks();
+  }
+}
+async function loadShared(){
+  if (!sb || !SBUSER || SH.loading) return;
+  SH.loading = true;
+  try {
+    const { data, error } = await sb.rpc("sg_mine"); if (error) throw error;
+    const old = {}; SH.list.forEach(g => { old[g.id] = g.status; });
+    SH.list = data || []; SH.err = ""; SH.cacheUid = SBUSER.id; saveSH();
+    SH.loading = false; sgRefreshUI(true);
+    SH.list.forEach(g => { if (old[g.id] === "open" && g.status === "done") sgCelebrate(g); });
+  } catch(e){ SH.err = sgErr(e); SH.loading = false; }
+}
+setInterval(() => { if (!document.hidden && SBUSER && (S.view === "goals" || SH.cur)) loadShared(); }, 45000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && SBUSER) loadShared(); });
+
+function sharedBanner(){
+  if (!SBUSER) return "";
+  let mine = 0, pend = 0;
+  SH.list.forEach(g => { if (g.status === "done") return; g.tasks.forEach(t => { if (t.assignee_id === SBUSER.id && t.status === "todo") mine++; if (g.role === "admin" && t.status === "submitted") pend++; }); });
+  if (!mine && !pend) return "";
+  const txt = [mine ? `${mine} tâche${mine > 1 ? "s" : ""} partagée${mine > 1 ? "s" : ""} pour toi` : "", pend ? `${pend} à valider` : ""].filter(Boolean).join(" · ");
+  return `<div class="banner eve ${fa(1)}"><div class="bt">${I.user}<span>${txt}</span></div><div class="ba"><button class="btn-mini" data-action="nav" data-id="goals"><span>Ouvrir</span></button></div></div>`;
+}
+function sharedBlockHTML(){
+  if (!SBUSER) return `<div class="sg-hint ${fa(0)}">${I.user}<div><b>Objectifs partagés</b>Crée un objectif à plusieurs, attribue les tâches et partage un lien ou un QR code. Il suffit d'un compte Ptask.<br><button class="btn-mini" style="margin-top:10px" data-action="sg-login">Se connecter</button></div></div>`;
+  const cards = SH.list.map((g, i) => {
+    const s = sgStats(g), adm = g.role === "admin", mine = g.tasks.filter(t => t.assignee_id === SBUSER.id && t.status === "todo").length;
+    return `<div class="goal ${fa(i)}" data-action="sg-open" data-id="${g.id}">
+      <div class="goal-head">
+        <div class="habit-ico" style="background:color-mix(in srgb, ${g.color} 16%, transparent); color:${g.color}">${I.user}</div>
+        <div style="min-width:0"><div class="goal-name">${esc(g.name)}${adm ? `<span class="sg-badge">ADMIN</span>` : ""}</div>
+          <div class="goal-due">${g.members.length}/${g.capacity} personnes${g.due ? " · " + dueLabel(g.due) : ""}</div></div>
+        <div class="goal-pct" style="color:${g.color}">${g.status === "done" ? "🎉" : s.n ? s.pct + "%" : "—"}</div>
+      </div>
+      <div class="gtrack"><div style="width:${s.pct}%; background:${g.color}"></div></div>
+      <div class="goal-meta"><span>${s.v}/${s.n} validée${s.v > 1 ? "s" : ""}</span>
+        ${g.status === "done" ? `<span class="sg-badge ok">RÉALISÉ</span>` : ""}
+        ${adm && s.sub ? `<span class="sg-badge warn">${s.sub} à valider</span>` : ""}
+        ${mine ? `<span class="sg-badge">${mine} pour moi</span>` : ""}</div>
+    </div>`;
+  }).join("");
+  return sec("Objectifs partagés", SH.list.length) +
+    `<div class="sg-acts"><button class="btn-mini" data-action="sg-new">${I.plus} Nouvel objectif partagé</button><button class="btn-mini tonal" data-action="sg-joinbox">Rejoindre avec un lien</button></div>` +
+    (SH.err ? `<p style="font-size:.76rem;color:var(--on-surface-variant);margin:-6px 0 10px">${esc(SH.err)} · dernière version affichée</p>` : "") +
+    (cards || `<p class="goal-next" style="margin:0 0 14px">Aucun objectif partagé pour l'instant.</p>`);
+}
+
+/* ---------- Détail ---------- */
+function sgTaskRow(g, t){
+  const me = SBUSER.id, adm = g.role === "admin", mine = t.assignee_id === me, free = !t.assignee_id;
+  let st, acts = "";
+  if (t.status === "validated") st = `<span class="sg-st val">✓ ${esc(t.assignee_name || "")}</span>`;
+  else if (t.status === "submitted") st = `<span class="sg-st sub">À valider · ${esc(t.assignee_name || "")}</span>`;
+  else if (free) st = `<span class="sg-st free">Libre</span>`;
+  else st = `<span class="sg-st">${mine ? "Moi" : esc(t.assignee_name || "")}</span>`;
+  const b = (a, l, tonal) => `<button class="btn-mini ${tonal ? "tonal" : ""}" data-sg="${a}" data-id="${t.id}">${l}</button>`;
+  if (t.status !== "validated"){
+    if (free) acts += b("claim", "Je la prends") + (adm ? b("assign", "Attribuer", 1) : "");
+    else if (t.status === "todo"){
+      if (mine) acts += b("submit", "J'ai terminé ✓") + b("release", "Rendre", 1);
+      else if (adm) acts += b("assign", "Changer", 1);
+    } else if (t.status === "submitted"){
+      if (adm) acts += b("validate", "Valider ✓") + b("reject", "Renvoyer", 1);
+      else if (mine) acts += b("unsubmit", "Annuler l'envoi", 1);
+    }
+  }
+  if (adm) acts += `<button class="btn-mini tonal" data-sg="edit-task" data-id="${t.id}" aria-label="Modifier">${I.edit}</button>`;
+  return `<div class="sg-t ${t.status === "validated" ? "v" : ""}">
+    <div class="row1"><div class="nm">${esc(t.title)}<small>${[t.dur ? fmtDur(t.dur) : "", t.notes || ""].filter(Boolean).map(esc).join(" · ")}</small></div>${st}</div>
+    ${t.note && t.status === "todo" && mine ? `<div class="sg-note">Renvoyée par l'admin : ${esc(t.note)}</div>` : ""}
+    ${acts ? `<div class="acts">${acts}</div>` : ""}</div>`;
+}
+function sgDetailHTML(g){
+  const s = sgStats(g), adm = g.role === "admin", link = pubUrl(g.slug), done = g.status === "done";
+  const free = Math.max(0, g.capacity - g.members.length);
+  return `
+    <div class="handle"></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><span class="dot" style="width:14px;height:14px;border-radius:50%;background:${g.color};flex-shrink:0"></span>
+      <h2 style="margin:0;flex:1;min-width:0;overflow-wrap:anywhere">${esc(g.name)}</h2>${adm ? `<span class="sg-badge">ADMIN</span>` : ""}</div>
+    ${g.description ? `<p class="rt-lead" style="margin:6px 0 8px;white-space:pre-line">${esc(g.description)}</p>` : ""}
+    <div class="goal-meta" style="margin-bottom:8px">${g.due ? `<span>${dueLabel(g.due)}</span>` : ""}<span>${s.v}/${s.n} validée${s.v > 1 ? "s" : ""}</span></div>
+    <div class="gtrack"><div style="width:${s.pct}%; background:${g.color}"></div></div>
+    ${done ? `<div class="sg-done"><div class="em">🎉</div><b>Objectif réalisé !</b>Bravo à toute l'équipe. Partage la page de félicitations.
+      <button class="btn btn-filled" data-sg="share-congrats" style="margin-top:12px">Partager le lien de félicitations</button>
+      <button class="btn btn-tonal" data-sg="open-pub">Voir la page de félicitations</button></div>` : ""}
+    ${adm && s.sub ? `<div class="sg-hint" style="margin-top:12px">${I.bell}<div><b>${s.sub} tâche${s.sub > 1 ? "s" : ""} à valider</b>Vérifie puis valide pour faire avancer l'objectif.</div></div>` : ""}
+
+    <div class="section-title" style="margin-top:18px"><span>Participants</span><span class="right"><span class="count">${g.members.length}/${g.capacity}</span></span></div>
+    <div class="sg-mem">${g.members.map(m => `<span class="m">${esc(m.name)}${m.role === "admin" ? `<span class="sg-badge" style="margin:0">ADMIN</span>` : (adm ? `<button data-sg="remove" data-id="${m.user_id}" aria-label="Retirer">✕</button>` : "")}</span>`).join("")}
+      ${Array.from({ length:Math.min(free, 8) }, () => `<span class="m free">place libre</span>`).join("")}</div>
+
+    ${done ? "" : `<div class="section-title" style="margin-top:18px"><span>Inviter</span></div>
+    <div class="sg-share"><div class="sg-link"><input type="text" readonly value="${esc(link)}" onfocus="this.select()"><button class="btn-mini" data-sg="copy">Copier</button></div>
+      <div class="sg-acts" style="margin:10px 0 0"><button class="btn-mini tonal" data-sg="share">Partager</button><button class="btn-mini tonal" data-sg="qr">${SH.qr ? "Masquer le QR" : "QR code"}</button></div>
+      ${SH.qr ? `<div class="sg-qr">${qrSvg(link)}</div>` : ""}
+      <p style="font-size:.74rem;color:var(--on-surface-variant);margin:10px 0 0;line-height:1.4">${free ? `${free} place${free > 1 ? "s" : ""} disponible${free > 1 ? "s" : ""}. ` : "Objectif complet. "}La page est publique : on y voit l'objectif, les tâches et les prénoms. Pas d'e-mail.</p></div>`}
+
+    <div class="section-title" style="margin-top:18px"><span>Tâches</span><span class="right"><span class="count">${s.n}</span></span></div>
+    ${g.tasks.length ? g.tasks.map(t => sgTaskRow(g, t)).join("") : `<p class="goal-next" style="margin:0">Aucune tâche pour l'instant.</p>`}
+    ${adm ? `<button class="btn btn-tonal" data-sg="add-task">${I.plus} Ajouter une tâche</button>
+      <button class="btn btn-tonal" data-sg="edit-goal">${I.edit} Modifier l'objectif</button>
+      <button class="btn btn-text" data-sg="delete">${I.trash} Supprimer l'objectif</button>` :
+      `<button class="btn btn-text" data-sg="leave">Quitter cet objectif</button>`}`;
+}
+function qrSvg(url){
+  try { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize:6, margin:2, scalable:true }); } catch(e){ return "<p>QR indisponible</p>"; }
+}
+async function sgShare(url, title){
+  try { if (navigator.share){ await navigator.share({ title, text:title, url }); return; } } catch(e){ if (e && e.name === "AbortError") return; }
+  sgCopy(url);
+}
+async function sgCopy(txt){
+  try { await navigator.clipboard.writeText(txt); toast("Lien copié ✅"); } catch(e){ prompt("Copie ce lien :", txt); }
+}
+function openSharedGoal(id, keep){
+  const g = sgGoal(id); if (!g) return;
+  SH.cur = id; SH.mode = "detail";
+  openSheet(sgDetailHTML(g), !!keep);
+  sheet.onclick = async e => {
+    const el = e.target.closest("[data-sg]"); if (!el) return;
+    const a = el.dataset.sg, tid = el.dataset.id, link = pubUrl(g.slug);
+    const act = async (fn, args, msg) => { const r = await sgCall(fn, args); if (r && r.id){ sgUpsert(r); if (msg) toast(msg); } };
+    if (a === "copy") sgCopy(link);
+    else if (a === "share") sgShare(link, "Rejoins l'objectif « " + g.name + " »");
+    else if (a === "qr"){ SH.qr = !SH.qr; openSharedGoal(id, true); }
+    else if (a === "share-congrats") sgShare(link, "🎉 Félicitations ! L'objectif « " + g.name + " » est réalisé");
+    else if (a === "open-pub") window.open(link, "_blank", "noopener");
+    else if (a === "claim") act("sg_claim", { p_task:tid }, "Tâche prise 💪");
+    else if (a === "release") act("sg_release", { p_task:tid });
+    else if (a === "submit") act("sg_submit", { p_task:tid }, g.role === "admin" ? "Tâche validée ✅" : "Envoyée à l'admin pour validation ✅");
+    else if (a === "unsubmit") act("sg_unsubmit", { p_task:tid });
+    else if (a === "validate") act("sg_validate", { p_task:tid, p_ok:true, p_note:"" }, "Validée ✅");
+    else if (a === "reject") sgReject(g, tid);
+    else if (a === "assign") sgAssign(g, tid);
+    else if (a === "edit-task") sgTaskEdit(g, tid);
+    else if (a === "add-task") sgTaskEdit(g, null);
+    else if (a === "edit-goal") sgGoalEdit(g);
+    else if (a === "remove"){ const m = g.members.find(x => x.user_id === tid); sgConfirm(g, "Retirer " + (m ? m.name : "ce membre") + " ?", "Ses tâches non validées redeviennent libres.", "Retirer", async () => { const r = await sgCall("sg_remove_member", { p_goal:g.id, p_user:tid }); if (r){ await loadShared(); openSharedGoal(id); } }); }
+    else if (a === "leave") sgConfirm(g, "Quitter cet objectif ?", "Tes tâches non validées redeviennent libres. Tes tâches déjà validées restent.", "Quitter", async () => { const r = await sgCall("sg_leave", { p_goal:g.id }); if (r){ SH.cur = null; closeSheet(); await loadShared(); render(); toast("Tu as quitté l'objectif"); } });
+    else if (a === "delete") sgConfirm(g, "Supprimer « " + g.name + " » ?", "L'objectif, ses tâches et la page publique disparaissent pour tout le monde. Irréversible.", "Supprimer pour tous", async () => { const r = await sgCall("sg_delete", { p_goal:g.id }); if (r){ SH.cur = null; SH.list = SH.list.filter(x => x.id !== g.id); saveSH(); closeSheet(); render(); toast("Objectif supprimé 🗑️"); } });
+  };
+}
+function sgConfirm(g, title, text, label, fn){
+  SH.mode = "edit";
+  openSheet(`<div class="handle"></div><h2>${esc(title)}</h2><p class="rt-lead">${esc(text)}</p>
+    <button class="btn btn-filled" style="background:var(--error);color:var(--on-error)" data-c="ok">${esc(label)}</button><button class="btn btn-tonal" data-c="no">Annuler</button>`);
+  sheet.onclick = e => { const el = e.target.closest("[data-c]"); if (!el) return; if (el.dataset.c === "ok") fn(); else openSharedGoal(g.id); };
+}
+function sgReject(g, tid){
+  SH.mode = "edit"; const t = g.tasks.find(x => x.id === tid);
+  openSheet(`<div class="handle"></div><h2>Renvoyer la tâche</h2><p class="rt-lead"><b>${esc(t ? t.title : "")}</b> redevient « à faire ». Dis pourquoi (facultatif).</p>
+    <div class="field"><textarea id="rj-note" maxlength="300" placeholder="Ex : il manque la photo"></textarea></div>
+    <button class="btn btn-filled" data-c="ok">Renvoyer</button><button class="btn btn-tonal" data-c="no">Annuler</button>`);
+  sheet.onclick = async e => {
+    const el = e.target.closest("[data-c]"); if (!el) return;
+    if (el.dataset.c === "no"){ openSharedGoal(g.id); return; }
+    const r = await sgCall("sg_validate", { p_task:tid, p_ok:false, p_note:$("#rj-note").value }); if (r && r.id){ sgUpsert(r); openSharedGoal(g.id); toast("Tâche renvoyée"); }
+  };
+}
+function sgAssign(g, tid){
+  SH.mode = "edit"; const t = g.tasks.find(x => x.id === tid);
+  openSheet(`<div class="handle"></div><h2>Attribuer</h2><p class="rt-lead"><b>${esc(t ? t.title : "")}</b></p>
+    ${g.members.map(m => `<button class="pick-row ${t && t.assignee_id === m.user_id ? "on" : ""}" data-p="${m.user_id}"><span class="scheck">${I.check}</span><span class="pt">${esc(m.name)}${m.role === "admin" ? " (admin)" : ""}</span><span class="pm">${g.tasks.filter(x => x.assignee_id === m.user_id && x.status !== "validated").length} en cours</span></button>`).join("")}
+    ${t && t.assignee_id ? `<button class="btn btn-tonal" data-p="none">Retirer l'attribution</button>` : ""}
+    <button class="btn btn-text" data-p="back" style="color:var(--on-surface-variant)">Retour</button>`);
+  sheet.onclick = async e => {
+    const el = e.target.closest("[data-p]"); if (!el) return;
+    const v = el.dataset.p; if (v === "back"){ openSharedGoal(g.id); return; }
+    const r = await sgCall("sg_assign", { p_task:tid, p_user:v === "none" ? null : v });
+    if (r && r.id){ sgUpsert(r); openSharedGoal(g.id); toast("Tâche attribuée ✅"); }
+  };
+}
+function sgTaskEdit(g, tid){
+  SH.mode = "edit"; const t = tid ? g.tasks.find(x => x.id === tid) : null;
+  openSheet(`<div class="handle"></div><h2>${t ? "Modifier la tâche" : "Nouvelle tâche"}</h2>
+    <div class="field"><label>TITRE</label><input type="text" id="st-t" maxlength="200" value="${esc(t ? t.title : "")}" placeholder="Ex : Acheter les plants"></div>
+    <div class="field"><label>DURÉE ESTIMÉE (MIN, FACULTATIF)</label><input type="number" id="st-d" min="1" max="1440" inputmode="numeric" value="${t && t.dur ? t.dur : ""}"></div>
+    <div class="field"><label>DÉTAILS (FACULTATIF)</label><textarea id="st-n" maxlength="500">${esc(t ? t.notes : "")}</textarea></div>
+    <button class="btn btn-filled" data-c="ok">Enregistrer</button>
+    ${t && t.status !== "validated" || (t && t.status === "validated") ? `<button class="btn btn-text" data-c="del">${I.trash} Supprimer la tâche</button>` : ""}
+    <button class="btn btn-tonal" data-c="no">Retour</button>`);
+  sheet.onclick = async e => {
+    const el = e.target.closest("[data-c]"); if (!el) return; const c = el.dataset.c;
+    if (c === "no"){ openSharedGoal(g.id); return; }
+    if (c === "del"){ const r = await sgCall("sg_task_delete", { p_task:tid }); if (r && r.id){ sgUpsert(r); openSharedGoal(g.id); toast("Tâche supprimée"); } return; }
+    const title = $("#st-t").value.trim(); if (!title){ toast("Donne un titre à la tâche ✏️"); return; }
+    const d = parseInt($("#st-d").value, 10);
+    const r = await sgCall("sg_task_save", { p_goal:g.id, p_task:tid || null, p_title:title, p_dur:d > 0 ? Math.min(d, 1440) : null, p_notes:$("#st-n").value });
+    if (r && r.id){ sgUpsert(r); openSharedGoal(g.id); toast(tid ? "Tâche mise à jour" : "Tâche ajoutée ✅"); }
+  };
+}
+function sgGoalEdit(g){
+  SH.mode = "edit"; const v = { name:g.name, description:g.description || "", due:g.due, capacity:g.capacity, color:g.color };
+  const build = () => {
+    openSheet(`<div class="handle"></div><h2>Modifier l'objectif</h2>
+      <div class="field"><label>NOM</label><input type="text" id="ge-n" maxlength="80" value="${esc(v.name)}"></div>
+      <div class="field"><label>DESCRIPTION</label><textarea id="ge-d" maxlength="600">${esc(v.description)}</textarea></div>
+      <div class="field"><label>ÉCHÉANCE (FACULTATIF)</label><input type="date" id="ge-due" value="${v.due || ""}"></div>
+      <div class="field"><label>NOMBRE DE PERSONNES (MIN ${g.members.length})</label><div class="stepper"><button data-c="m">−</button><b id="ge-cap">${v.capacity}</b><button data-c="p">+</button></div></div>
+      <div class="field"><label>COULEUR</label><div class="color-row">${COLORS.map(c => `<button class="swatch ${v.color === c ? "on" : ""}" style="background:${c}" data-c="col" data-id="${c}" aria-label="${c}">${v.color === c ? I.check : ""}</button>`).join("")}</div></div>
+      <button class="btn btn-filled" data-c="ok">Enregistrer</button><button class="btn btn-tonal" data-c="no">Retour</button>`);
+    $("#ge-n").addEventListener("input", e => v.name = e.target.value); $("#ge-d").addEventListener("input", e => v.description = e.target.value); $("#ge-due").addEventListener("change", e => v.due = e.target.value || null);
+    sheet.onclick = async e => {
+      const el = e.target.closest("[data-c]"); if (!el) return; const c = el.dataset.c;
+      if (c === "no") openSharedGoal(g.id);
+      else if (c === "m"){ v.capacity = Math.max(g.members.length, v.capacity - 1); $("#ge-cap").textContent = v.capacity; }
+      else if (c === "p"){ v.capacity = Math.min(100, v.capacity + 1); $("#ge-cap").textContent = v.capacity; }
+      else if (c === "col"){ v.color = el.dataset.id; build(); }
+      else if (c === "ok"){
+        if (!v.name.trim()){ toast("Donne un nom à l'objectif ✏️"); return; }
+        const r = await sgCall("sg_update", { p_goal:g.id, p_name:v.name.trim(), p_description:v.description, p_due:v.due, p_capacity:v.capacity, p_color:v.color });
+        if (r && r.id){ sgUpsert(r); openSharedGoal(g.id); toast("Objectif mis à jour"); }
+      }
+    };
+  };
+  build();
+}
+/* ---------- Création ---------- */
+function parseTaskLines(txt){
+  return txt.split("\n").map(l => l.trim()).filter(Boolean).slice(0, 60).map(l => {
+    let dur = null, m;
+    if ((m = l.match(/\s+(\d{1,2})\s?h(?:\s?(\d{1,2}))?\s*$/i))){ dur = +m[1] * 60 + (m[2] ? +m[2] : 0); l = l.slice(0, m.index); }
+    else if ((m = l.match(/\s+(\d{1,3})\s?(?:min|mn|m)\s*$/i))){ dur = +m[1]; l = l.slice(0, m.index); }
+    return { title:l.trim().slice(0, 200), dur:dur && dur <= 1440 ? dur : null };
+  }).filter(t => t.title);
+}
+function openSharedNew(){
+  if (!SBUSER){ toast("Connecte-toi à ton compte Ptask d'abord"); openLogin(false); return; }
+  SH.mode = "edit"; SH.cur = null;
+  const v = { name:"", description:"", due:null, capacity:3, color:COLORS[0], tasks:"" };
+  const build = () => {
+    openSheet(`<div class="handle"></div><h2>Nouvel objectif partagé</h2>
+      <p class="rt-lead">Tu seras l'administrateur : tu attribues, tu valides. Les autres rejoignent avec un lien ou un QR code.</p>
+      <div class="field"><label>OBJECTIF</label><input type="text" id="sn-n" maxlength="80" placeholder="Ex : Organiser la fête du quartier" value="${esc(v.name)}"></div>
+      <div class="field"><label>DESCRIPTION (FACULTATIF)</label><textarea id="sn-d" maxlength="600" placeholder="Pourquoi, pour qui, comment…">${esc(v.description)}</textarea></div>
+      <div class="field"><label>NOMBRE DE PERSONNES (TOI COMPRIS)</label><div class="stepper"><button data-c="m">−</button><b id="sn-cap">${v.capacity}</b><button data-c="p">+</button></div></div>
+      <div class="field"><label>ÉCHÉANCE (FACULTATIF)</label><input type="date" id="sn-due" value="${v.due || ""}"></div>
+      <div class="field"><label>TÂCHES · UNE PAR LIGNE (DURÉE FACULTATIVE : « 45 min », « 1h30 »)</label><textarea id="sn-t" style="min-height:120px" placeholder="Acheter les décorations 1h&#10;Réserver la salle&#10;Préparer la playlist 30 min">${esc(v.tasks)}</textarea></div>
+      <div class="field"><label>COULEUR</label><div class="color-row">${COLORS.map(c => `<button class="swatch ${v.color === c ? "on" : ""}" style="background:${c}" data-c="col" data-id="${c}" aria-label="${c}">${v.color === c ? I.check : ""}</button>`).join("")}</div></div>
+      <button class="btn btn-filled" data-c="ok">Créer et obtenir le lien</button>`, true);
+    const bind = (id, k, ev) => $(id).addEventListener(ev || "input", e => v[k] = e.target.value);
+    bind("#sn-n", "name"); bind("#sn-d", "description"); bind("#sn-t", "tasks"); $("#sn-due").addEventListener("change", e => v.due = e.target.value || null);
+    sheet.onclick = async e => {
+      const el = e.target.closest("[data-c]"); if (!el) return; const c = el.dataset.c;
+      if (c === "m"){ v.capacity = Math.max(1, v.capacity - 1); $("#sn-cap").textContent = v.capacity; }
+      else if (c === "p"){ v.capacity = Math.min(100, v.capacity + 1); $("#sn-cap").textContent = v.capacity; }
+      else if (c === "col"){ v.color = el.dataset.id; build(); }
+      else if (c === "ok"){
+        if (!v.name.trim()){ toast("Donne un nom à l'objectif ✏️"); return; }
+        el.disabled = true;
+        const g = await sgCall("sg_create", { p_name:v.name.trim(), p_description:v.description, p_color:v.color, p_due:v.due, p_capacity:v.capacity, p_tasks:parseTaskLines(v.tasks), p_display_name:myName() });
+        el.disabled = false;
+        if (g && g.id){ SH.qr = true; sgUpsert(g); openSharedGoal(g.id); toast("Objectif partagé créé 🎯 Invite tes participants"); }
+      }
+    };
+  };
+  build(); sheet.scrollTop = 0;
+}
+/* ---------- Rejoindre ---------- */
+function slugFrom(txt){
+  txt = (txt || "").trim(); let m;
+  if ((m = txt.match(/[?&](?:s|join)=([a-z0-9-]{3,60})/i))) return m[1].toLowerCase();
+  if (/^[a-z0-9-]{3,60}$/i.test(txt)) return txt.toLowerCase();
+  return "";
+}
+function openJoinBox(){
+  SH.mode = "edit";
+  openSheet(`<div class="handle"></div><h2>Rejoindre un objectif</h2><p class="rt-lead">Colle le lien reçu (ou son code).</p>
+    <div class="field"><input type="text" id="jb" placeholder="https://…/p.html?s=mon-objectif-ab12c" autocapitalize="off" autocorrect="off"></div>
+    <button class="btn btn-filled" data-c="ok">Continuer</button>`);
+  sheet.onclick = e => { if (!e.target.closest("[data-c]")) return; const s = slugFrom($("#jb").value); if (!s){ toast("Lien ou code non reconnu"); return; } openJoinPreview(s, ""); };
+}
+async function openJoinPreview(slug, task){
+  if (!sb){ toast("Connexion indisponible"); return; }
+  SH.mode = "edit";
+  const known = SBUSER && SH.list.find(g => g.slug === slug);
+  if (known){ openSharedGoal(known.id); toast("Tu fais déjà partie de cet objectif"); return; }
+  let g = null;
+  try { const { data, error } = await sb.rpc("sg_public", { p_slug:slug }); if (error) throw error; g = data; } catch(e){ toast(sgErr(e)); return; }
+  if (!g){ toast("Objectif introuvable : le lien est peut-être périmé"); return; }
+  const free = Math.max(0, g.capacity - g.members.length), tk = task && g.tasks.find(t => t.id === task && !t.assignee_name && t.status === "todo");
+  const can = g.status !== "done" && free > 0;
+  openSheet(`<div class="handle"></div>
+    <h2>${esc(g.name)}</h2>${g.description ? `<p class="rt-lead" style="white-space:pre-line">${esc(g.description)}</p>` : ""}
+    <div class="goal-meta" style="margin-bottom:10px"><span>${g.members.length}/${g.capacity} personnes</span>${g.due ? `<span>${dueLabel(g.due)}</span>` : ""}<span>${g.tasks.length} tâche${g.tasks.length > 1 ? "s" : ""}</span></div>
+    ${g.tasks.map(t => `<div class="rt-row"><div class="nm">${esc(t.title)}<small>${t.status === "validated" ? "validée" : t.assignee_name ? "prise par " + esc(t.assignee_name) : "libre"}</small></div></div>`).join("")}
+    ${can ? "" : `<p class="rt-lead" style="margin-top:12px">${g.status === "done" ? "Cet objectif est déjà réalisé." : "Toutes les places sont prises."}</p>`}
+    ${!SBUSER && can ? `<p class="rt-lead" style="margin-top:12px">Pour rejoindre, connecte-toi ou crée un compte Ptask (gratuit).</p>
+      <button class="btn btn-filled" data-c="login">Se connecter</button><button class="btn btn-tonal" data-c="register">Créer un compte</button>` : ""}
+    ${SBUSER && can ? `<button class="btn btn-filled" data-c="join">${tk ? "Rejoindre et prendre « " + esc(tk.title) + " »" : "Rejoindre l'objectif"}</button>` : ""}
+    <button class="btn btn-text" data-c="no" style="color:var(--on-surface-variant)">Fermer</button>`);
+  sheet.onclick = async e => {
+    const el = e.target.closest("[data-c]"); if (!el) return; const c = el.dataset.c;
+    if (c === "no"){ closeSheet(); }
+    else if (c === "login"){ openLogin(false); }
+    else if (c === "register"){ openRegister(false); }
+    else if (c === "join"){
+      el.disabled = true;
+      let r = await sgCall("sg_join", { p_slug:slug, p_display_name:myName() });
+      if (r && r.id && tk){ const r2 = await sgCall("sg_claim", { p_task:tk.id }); if (r2 && r2.id) r = r2; }
+      el.disabled = false;
+      if (r && r.id){ sgUpsert(r); S.view = "goals"; openSharedGoal(r.id); toast("Bienvenue dans l'objectif 🎉"); }
+    }
+  };
+}
+function processJoin(){
+  let p = null; try { p = JSON.parse(localStorage.getItem("ptask-join") || "null"); } catch(e){}
+  if (!p || Date.now() - p.t > 3 * 86400e3){ try { localStorage.removeItem("ptask-join"); } catch(e){} return; }
+  if (!SBUSER) return;
+  try { localStorage.removeItem("ptask-join"); } catch(e){}
+  loadShared().then(() => openJoinPreview(p.slug, p.task || ""));
+}
+{ const m = location.search.match(/[?&]join=([a-z0-9-]{3,60})/i);
+  if (m){
+    const tk = (location.search.match(/[?&]task=([0-9a-f-]{36})/i) || [])[1] || "";
+    try { localStorage.setItem("ptask-join", JSON.stringify({ slug:m[1].toLowerCase(), task:tk, t:Date.now() })); } catch(e){}
+    try { history.replaceState(null, "", location.pathname + location.search.replace(/[?&](join|task)=[^&]*/g, "").replace(/^&/, "?") + location.hash); } catch(e){}
+  } }
+setTimeout(() => {
+  if (SBUSER || !S.onboarded || sheet.classList.contains("open")) return;
+  let p = null; try { p = JSON.parse(localStorage.getItem("ptask-join") || "null"); } catch(e){}
+  if (p && sb) openJoinPreview(p.slug, p.task || "");
+}, 2200);
 
 /* ================= Rappels ================= */
 function buzz(){ try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch(e){} }
@@ -2870,10 +3267,11 @@ async function onUser(user){
   if (SYS.uid && SYS.uid !== user.id){ openSwitchSheet(user); return; }
   SYS.uid = user.id; saveSY();
   if (HASH_TYPE === "signup"){ toast("E-mail confirmé ✅ Bienvenue !"); }
-  startSyncTimers(); syncNow(); refreshPush();
+  if (SH.cacheUid && SH.cacheUid !== user.id){ SH.list = []; saveSH(); }
+  startSyncTimers(); syncNow(); refreshPush(); loadShared(); setTimeout(processJoin, 700);
 }
 function onSignedOut(){
-  SBUSER = null; S.account = null; clearTimeout(SY.st); setSy("off"); save(); render();
+  SBUSER = null; S.account = null; SH.list = []; SH.cacheUid = null; SH.err = ""; saveSH(); clearTimeout(SY.st); setSy("off"); save(); render();
 }
 function startSyncTimers(){
   if (SY.timer) return;
@@ -3263,6 +3661,10 @@ document.addEventListener("click", e => {
     openTaskSheet(null, { due:dayDs, time:hhmm(m) });
   }
   else if (a === "ritual") openRitual();
+  else if (a === "sg-open") openSharedGoal(id);
+  else if (a === "sg-new") openSharedNew();
+  else if (a === "sg-joinbox") openJoinBox();
+  else if (a === "sg-login") openLogin(false);
   else if (a === "toggle-task"){
     const x = S.tasks.find(t => t.id === id); if (!x) return;
     const sp = setTaskDone(x, !x.done);

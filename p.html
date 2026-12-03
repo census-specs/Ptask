@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#65558F">
+<title>Objectif partagé · Ptask</title>
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root{
+    --c:#65558F; --bg:#FEF7FF; --card:#F3EDF7; --card2:#ECE6F0; --tx:#1D1B20; --tx2:#49454F; --line:#CAC4D0;
+    --ok:#2E7D32; --okbg:#DDF3DD; --warn:#8A5A00; --warnbg:#FFE9BF; --err:#B3261E;
+  }
+  @media (prefers-color-scheme:dark){ :root{ --bg:#141218; --card:#211F26; --card2:#2B2930; --tx:#E6E0E9; --tx2:#CAC4D0; --line:#49454F; --okbg:#1F3A21; --ok:#8FD694; --warn:#F2C879; --warnbg:#3F3015; } }
+  *{box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--tx); min-height:100vh; line-height:1.45;
+    padding-bottom:calc(32px + env(safe-area-inset-bottom));}
+  .wrap{max-width:560px; margin:0 auto; padding:0 16px;}
+  .hero{background:var(--c); color:#fff; padding:calc(28px + env(safe-area-inset-top)) 0 34px; border-radius:0 0 32px 32px;}
+  .brand{display:flex; align-items:center; gap:8px; font-weight:800; font-size:.8rem; letter-spacing:.6px; text-transform:uppercase; opacity:.9; margin-bottom:18px;}
+  .brand img{width:24px; height:24px; border-radius:7px}
+  h1{font-size:1.65rem; line-height:1.2; font-weight:800; overflow-wrap:anywhere}
+  .desc{margin-top:8px; opacity:.92; font-size:.95rem; white-space:pre-line; overflow-wrap:anywhere}
+  .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .pill{background:rgba(255,255,255,.18); padding:5px 12px; border-radius:14px; font-size:.8rem; font-weight:600}
+  .prog{margin:-18px 0 0; background:var(--card); border-radius:22px; padding:16px 18px; box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .prog .top{display:flex; justify-content:space-between; font-weight:700; font-size:.9rem; margin-bottom:10px}
+  .bar{height:10px; border-radius:6px; background:var(--card2); overflow:hidden} .bar i{display:block; height:100%; background:var(--c); border-radius:6px; transition:width .6s}
+  h2{font-size:.78rem; letter-spacing:.8px; text-transform:uppercase; color:var(--tx2); margin:26px 0 10px; font-weight:800}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{background:var(--card); border-radius:16px; padding:6px 13px; font-size:.86rem; font-weight:600; display:flex; align-items:center; gap:6px}
+  .chip b{font-size:.66rem; background:var(--c); color:#fff; padding:2px 7px; border-radius:8px; font-weight:700}
+  .chip.free{background:transparent; border:1.5px dashed var(--line); color:var(--tx2); font-weight:500}
+  .task{background:var(--card); border-radius:18px; padding:13px 15px; margin-bottom:9px; display:flex; gap:12px; align-items:center}
+  .task .t{flex:1; min-width:0} .task .t b{display:block; font-size:.95rem; overflow-wrap:anywhere; font-weight:650} .task .t small{color:var(--tx2); font-size:.78rem}
+  .task.v .t b{text-decoration:line-through; opacity:.65}
+  .st{font-size:.74rem; font-weight:700; padding:5px 11px; border-radius:12px; white-space:nowrap}
+  .st.free{background:var(--okbg); color:var(--ok)} .st.taken{background:var(--card2); color:var(--tx2)} .st.sub{background:var(--warnbg); color:var(--warn)} .st.val{background:var(--c); color:#fff}
+  .btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:54px; border-radius:27px; background:var(--c); color:#fff; font-weight:800; font-size:1rem; text-decoration:none; border:0; font-family:inherit; cursor:pointer; margin-top:18px}
+  .btn.ghost{background:var(--card2); color:var(--tx)} .btn[aria-disabled=true]{opacity:.5; pointer-events:none}
+  .take{font-size:.76rem; font-weight:700; color:var(--c); text-decoration:none; padding:6px 10px; border-radius:12px; background:var(--card2); white-space:nowrap}
+  .note{font-size:.8rem; color:var(--tx2); text-align:center; margin-top:10px}
+  .center{text-align:center; padding:90px 20px} .center h1{font-size:1.3rem; margin-bottom:8px} .center p{color:var(--tx2)}
+  .spin{width:34px; height:34px; border:4px solid var(--card2); border-top-color:var(--c); border-radius:50%; margin:0 auto 14px; animation:sp 1s linear infinite} @keyframes sp{to{transform:rotate(360deg)}}
+  /* félicitations */
+  .party .hero{padding-bottom:44px; text-align:center}
+  .party .emoji{font-size:3.4rem; line-height:1; display:block; margin-bottom:8px; animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
+  .party h1{font-size:2rem}
+  .who{display:flex; align-items:center; gap:12px; background:var(--card); border-radius:18px; padding:12px 15px; margin-bottom:9px}
+  .av{width:42px; height:42px; border-radius:50%; background:var(--c); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0}
+  .who .t{flex:1; min-width:0} .who b{display:block; font-weight:700} .who small{color:var(--tx2); font-size:.8rem}
+  .medal{font-size:1.4rem}
+  canvas#cf{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:5}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"><div class="center"><div class="spin"></div><p>Chargement…</p></div></div>
+<canvas id="cf" hidden></canvas>
+<script>
+/* Page publique d'un objectif partagé Ptask — lecture seule, sans compte.
+   Elle n'appelle que la fonction sg_public (prénoms + tâches + avancement ; jamais d'e-mail). */
+const SB_URL = "https://vwdnyrhijnoujbcwntcc.supabase.co";
+const SB_KEY = "sb_publishable_jOE6eetZdvE4IACTtbZhIQ_Sguuf4EJ";
+const $app = document.getElementById("app");
+const slug = (new URLSearchParams(location.search).get("s") || "").trim().toLowerCase();
+const base = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
+let data = null, timer = null, confettiDone = false;
+
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const fmtDate = s => new Date(s + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" });
+const fmtDur = m => m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "") : m + " min";
+const okColor = c => /^#[0-9A-Fa-f]{6}$/.test(c || "") ? c : "#65558F";
+const plural = (n, a, b) => n + " " + (n > 1 ? b : a);
+
+async function fetchGoal(){
+  const r = await fetch(SB_URL + "/rest/v1/rpc/sg_public", {
+    method:"POST",
+    headers:{ apikey:SB_KEY, "Content-Type":"application/json", "Content-Profile":"ptask", "Accept-Profile":"ptask" },
+    body:JSON.stringify({ p_slug:slug })
+  });
+  if (!r.ok) throw new Error("http " + r.status);
+  return r.json();
+}
+function message(title, text, spin){
+  $app.replaceChildren();
+  const c = el("div", "center");
+  if (spin) c.appendChild(el("div", "spin"));
+  c.append(el("h1", "", title), el("p", "", text));
+  const a = el("a", "btn ghost", "Ouvrir Ptask"); a.href = base; a.style.maxWidth = "260px"; a.style.margin = "22px auto 0";
+  if (!spin) c.appendChild(a);
+  $app.appendChild(c);
+}
+function shareBtn(label, url, title){
+  const b = el("button", "btn ghost", label);
+  b.onclick = async () => {
+    try { if (navigator.share){ await navigator.share({ title, text:title, url }); return; } } catch(e){ if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(url); b.textContent = "Lien copié ✓"; setTimeout(() => b.textContent = label, 2000); }
+    catch(e){ prompt("Copie ce lien :", url); }
+  };
+  return b;
+}
+function hero(g, party){
+  const h = el("div", "hero"), w = el("div", "wrap");
+  const br = el("div", "brand"); const im = el("img"); im.src = "icons/icon-192.png"; im.alt = ""; br.append(im, el("span", "", "Ptask · objectif partagé"));
+  if (party){ w.append(el("span", "emoji", "🎉")); }
+  else w.append(br);
+  w.append(el("h1", "", party ? "Félicitations !" : g.name));
+  if (party){ const p = el("p", "desc", "L'objectif « " + g.name + " » est réalisé"); p.style.fontSize = "1.05rem"; w.append(p); }
+  else if (g.description) w.append(el("p", "desc", g.description));
+  const m = el("div", "meta"); if (party) m.style.justifyContent = "center";
+  if (g.status === "done" && g.done_at) m.append(el("span", "pill", "Terminé le " + new Date(g.done_at).toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" })));
+  else if (g.due) m.append(el("span", "pill", "Pour le " + fmtDate(g.due)));
+  if (m.children.length) w.append(m);
+  h.appendChild(w); return h;
+}
+function render(){
+  const g = data, color = okColor(g.color);
+  document.documentElement.style.setProperty("--c", color);
+  document.querySelector('meta[name=theme-color]').content = color;
+  document.title = (g.status === "done" ? "🎉 " : "") + g.name + " · Ptask";
+  const done = g.status === "done";
+  const total = g.tasks.length, val = g.tasks.filter(t => t.status === "validated").length, pct = total ? Math.round(val / total * 100) : 0;
+  const free = Math.max(0, g.capacity - g.members.length);
+  $app.replaceChildren(); $app.className = done ? "party" : "";
+  $app.appendChild(hero(g, done));
+  const w = el("div", "wrap");
+
+  const pr = el("div", "prog"), top = el("div", "top");
+  top.append(el("span", "", done ? "Tout est validé" : plural(val, "tâche validée", "tâches validées") + " sur " + total), el("span", "", pct + " %"));
+  const bar = el("div", "bar"), fill = el("i"); fill.style.width = pct + "%"; bar.appendChild(fill); pr.append(top, bar);
+  w.appendChild(pr);
+
+  if (done){
+    w.appendChild(el("h2", "", "Ceux qui l'ont fait"));
+    const medals = ["🥇", "🥈", "🥉"];
+    [...g.members].sort((a, b) => b.validated - a.validated).forEach((m, i) => {
+      const r = el("div", "who"), av = el("div", "av", (m.name || "?").trim().charAt(0).toUpperCase());
+      const t = el("div", "t"); t.append(el("b", "", m.name), el("small", "", (m.role === "admin" ? "Administrateur · " : "") + plural(m.validated, "tâche accomplie", "tâches accomplies")));
+      r.append(av, t); if (m.validated > 0 && i < 3 && g.members.length > 1) r.append(el("span", "medal", medals[i]));
+      w.appendChild(r);
+    });
+    const msg = el("p", "note", "Bravo à toute l'équipe : chacun a joué son rôle. 👏"); msg.style.fontSize = ".95rem"; msg.style.margin = "18px 0 0"; w.appendChild(msg);
+    w.appendChild(el("h2", "", "Ce qui a été accompli"));
+    g.tasks.forEach(t => { const r = el("div", "task v"), tt = el("div", "t"); tt.append(el("b", "", t.title)); if (t.assignee_name) tt.append(el("small", "", "par " + t.assignee_name)); r.append(tt, el("span", "st val", "✓")); w.appendChild(r); });
+    w.appendChild(shareBtn("Partager les félicitations", location.href.split("#")[0], "Félicitations ! " + g.name));
+    const a = el("a", "btn ghost", "Créer mon propre objectif avec Ptask"); a.href = base; w.appendChild(a);
+  } else {
+    w.appendChild(el("h2", "", "Participants · " + g.members.length + " / " + g.capacity));
+    const ch = el("div", "chips");
+    g.members.forEach(m => { const c = el("span", "chip", m.name); if (m.role === "admin") c.appendChild(el("b", "", "ADMIN")); ch.appendChild(c); });
+    for (let i = 0; i < Math.min(free, 12); i++) ch.appendChild(el("span", "chip free", "place libre"));
+    w.appendChild(ch);
+
+    w.appendChild(el("h2", "", "Les tâches · " + total));
+    const full = free === 0;
+    g.tasks.forEach(t => {
+      const r = el("div", "task" + (t.status === "validated" ? " v" : "")), tt = el("div", "t");
+      tt.append(el("b", "", t.title));
+      const sub = [t.dur ? fmtDur(t.dur) : "", t.notes || ""].filter(Boolean).join(" · "); if (sub) tt.append(el("small", "", sub));
+      r.appendChild(tt);
+      if (t.status === "validated") r.append(el("span", "st val", "✓ " + (t.assignee_name || "")));
+      else if (t.status === "submitted") r.append(el("span", "st sub", "À valider · " + (t.assignee_name || "")));
+      else if (t.assignee_name) r.append(el("span", "st taken", t.assignee_name));
+      else {
+        r.append(el("span", "st free", "Libre"));
+        if (!full || g.members.length){ const a = el("a", "take", "Prendre"); a.href = base + "index.html?join=" + encodeURIComponent(slug) + "&task=" + t.id; r.append(a); }
+      }
+      w.appendChild(r);
+    });
+    const j = el("a", "btn", full ? "Objectif complet" : "Rejoindre cet objectif"); j.href = base + "index.html?join=" + encodeURIComponent(slug);
+    if (full) j.setAttribute("aria-disabled", "true");
+    w.appendChild(j);
+    w.appendChild(el("p", "note", full ? "Toutes les places sont prises." : plural(free, "place disponible", "places disponibles") + " · il faut un compte Ptask (gratuit) pour participer"));
+    w.appendChild(shareBtn("Partager cet objectif", location.href.split("#")[0], g.name));
+  }
+  $app.appendChild(w);
+  if (done && !confettiDone){ confettiDone = true; confetti(); }
+}
+/* confettis légers (désactivés si l'utilisateur préfère moins d'animations) */
+function confetti(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = document.getElementById("cf"), ctx = cv.getContext("2d"); cv.hidden = false;
+  const W = cv.width = innerWidth, H = cv.height = innerHeight, cols = ["#FFC107", "#E91E63", "#03A9F4", "#4CAF50", "#9C27B0", "#FF5722"];
+  const P = Array.from({ length:140 }, () => ({ x:Math.random() * W, y:-20 - Math.random() * H * .6, r:4 + Math.random() * 6, c:cols[(Math.random() * cols.length) | 0], vy:2 + Math.random() * 3.5, vx:-1.5 + Math.random() * 3, a:Math.random() * 6, va:-.2 + Math.random() * .4 }));
+  let f = 0;
+  (function tick(){
+    ctx.clearRect(0, 0, W, H);
+    P.forEach(p => { p.y += p.vy; p.x += p.vx + Math.sin(p.a) * .8; p.a += p.va; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore(); });
+    if (++f < 260) requestAnimationFrame(tick); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; }
+  })();
+}
+async function load(first){
+  if (!/^[a-z0-9-]{3,60}$/.test(slug)){ message("Lien incomplet", "Cette adresse ne contient pas d'objectif. Demande le lien à la personne qui l'a créé."); return; }
+  try {
+    const g = await fetchGoal();
+    if (!g){ clearInterval(timer); message("Objectif introuvable", "Ce lien n'existe pas ou l'objectif a été supprimé."); return; }
+    data = g; render();
+  } catch(e){
+    if (first) message("Connexion impossible", "Vérifie ta connexion internet puis recharge la page.");
+  }
+}
+load(true);
+timer = setInterval(() => { if (!document.hidden) load(false); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && data) load(false); });
+</script>
+</body>
+</html>

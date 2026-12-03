@@ -1,11 +1,13 @@
-# Ptask v1.4 — package PWA + compte Supabase + rappels app fermée
+# Ptask v1.5 — package PWA + compte Supabase + rappels + objectifs partagés
 
 ## Contenu
 ```
-index.html              l'application (un seul fichier)
+index.html              l'application
+p.html                  page publique d'un objectif partagé (et page de félicitations)
 manifest.webmanifest    nom, couleurs, icônes, raccourci « Nouvelle tâche »
 sw.js                   service worker : mode hors ligne + mises à jour
 vendor/supabase.js      bibliothèque Supabase (embarquée : marche aussi hors ligne)
+vendor/qr.js            générateur de QR code
 icons/                  icônes (192, 512, maskable, iOS 180, favicon)
 splash/                 écrans de lancement iPhone (9 tailles)
 ```
@@ -65,3 +67,11 @@ L'URL et la clé publique du projet sont déjà dans `index.html` (constantes `S
 
 ## Écran des nouveautés et « À propos »
 À chaque nouvelle version, un écran « Nouveautés » s'affiche une fois. Pour le prochain : change `APP_VERSION` et ajoute une entrée en tête de `NEWS` dans `index.html`. Paramètres → « À propos » affiche la version et rouvre les nouveautés.
+
+## Objectifs partagés (v1.5)
+1. Exécute `ptask-supabase-v3.sql` dans Supabase (après la v1 et la v2). Rien d'autre à régler.
+2. Onglet Objectifs → « Nouvel objectif partagé » : nom, nombre de personnes, tâches (une par ligne). Tu es l'administrateur.
+3. Invite avec le lien ou le QR code : il ouvre `p.html?s=ton-slug`, la page publique (détails, tâches, qui fait quoi, prénoms seulement). « Rejoindre » ouvre l'app : il faut un compte Ptask.
+4. Les membres prennent une tâche libre (ou l'admin l'attribue). « J'ai terminé » envoie la tâche à l'admin, qui valide ou renvoie avec un mot.
+5. Quand toutes les tâches sont validées, l'objectif est réalisé : le même lien affiche la page de félicitations (confettis, contributions de chacun). L'app propose de la partager.
+Sécurité : les tables ne sont accessibles qu'à travers des fonctions qui vérifient le rôle ; la page publique ne lit que le nom, la description, les tâches et les prénoms.
