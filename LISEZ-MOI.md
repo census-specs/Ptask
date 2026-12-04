@@ -1,4 +1,4 @@
-# Ptask v1.5 — package PWA + compte Supabase + rappels + objectifs partagés
+# Ptask v1.6 — package PWA + compte Supabase + rappels + objectifs partagés
 
 ## Contenu
 ```

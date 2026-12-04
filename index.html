@@ -377,6 +377,15 @@
   .field textarea{resize:vertical; min-height:70px;}
   .field input:focus, .field textarea:focus{border-color:var(--primary);}
   .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .pick{position:relative; display:flex; align-items:center; gap:10px; height:48px; padding:0 12px 0 14px; border:1px solid var(--outline-variant); border-radius:14px; font-size:.92rem; font-weight:600; color:var(--on-surface); overflow:hidden; min-width:0; transition:border-color .2s, background .2s;}
+  .pick:focus-within, .pick:active{border-color:var(--primary); background:color-mix(in srgb, var(--primary) 6%, transparent);}
+  .pick>svg{width:18px; height:18px; flex-shrink:0; color:var(--primary);}
+  .pick .v{flex:1; min-width:0; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pick.empty .v{color:var(--on-surface-variant); font-weight:500;}
+  .field .pick input[type=date], .field .pick input[type=time]{position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; padding:0; margin:0; border-radius:0; background:transparent; font-size:16px; cursor:pointer; -webkit-appearance:none; appearance:none;}
+  .pick .x{position:relative; z-index:2; width:28px; height:28px; border-radius:50%; flex-shrink:0; display:grid; place-items:center; color:var(--on-surface-variant); font-size:.85rem; background:var(--surface-container-high);}
+  .qchips{display:flex; gap:8px; overflow-x:auto; padding:10px 0 2px; scrollbar-width:none;} .qchips::-webkit-scrollbar{display:none;}
+  .qchips .gchip{flex-shrink:0; height:34px; padding:0 14px; font-size:.8rem;}
   .hint{font-size:.76rem; margin-top:8px; display:flex; align-items:center; gap:6px; color:var(--on-surface-variant);}
   .hint svg{width:14px; height:14px; flex-shrink:0;}
   .hint.warn{color:var(--prio-md); font-weight:600;} .hint.over{color:var(--error); font-weight:700;}
@@ -547,28 +556,50 @@
   .tl-ck{width:20px; height:20px; border-radius:50%; border:2px solid currentColor; flex-shrink:0; display:flex; align-items:center; justify-content:center; opacity:.8;}
   .tl-ck svg{width:12px; height:12px; opacity:0;} .tl-ev.done .tl-ck{background:currentColor;} .tl-ev.done .tl-ck svg{opacity:1; color:var(--primary-container);}
   .tl-hint{font-size:.76rem; color:var(--on-surface-variant); text-align:center; margin:10px 0 0;}
-  .spent-row{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:.88rem; font-weight:600;}
+  .spent-row{display:flex; align-items:center; gap:12px; padding:10px 12px 10px 14px; border:1px solid var(--outline-variant); border-radius:14px; font-size:.88rem; font-weight:600;}
+  .spent-row .sp-ic{width:34px; height:34px; border-radius:50%; display:grid; place-items:center; flex-shrink:0; background:color-mix(in srgb, var(--primary) 12%, transparent); color:var(--primary);} .spent-row .sp-ic svg{width:18px; height:18px;}
+  .spent-row .sp-t{flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.3;} .spent-row .sp-t small{font-weight:500; color:var(--on-surface-variant); font-size:.76rem;}
+  .spent-row .btn-mini{flex-shrink:0;}
   .intent-card{display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border-radius:20px; background:var(--tertiary-container); color:var(--on-tertiary-container); margin-bottom:12px; font-size:.88rem; line-height:1.4;}
   .intent-card svg{width:22px; height:22px; flex-shrink:0; margin-top:1px;} .intent-card b{display:block; font-size:.74rem; letter-spacing:.4px; text-transform:uppercase; opacity:.8; margin-bottom:2px;}
   /* minuteur de concentration */
-  .focus{position:fixed; inset:0; z-index:55; background:var(--surface); display:none; flex-direction:column; align-items:center; padding:calc(18px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); overflow-y:auto;}
+  .focus{position:fixed; inset:0; z-index:55; display:none; flex-direction:column; align-items:center; padding:calc(16px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom)); overflow-y:auto; --fc:var(--primary);
+    background:radial-gradient(120% 70% at 50% 18%, color-mix(in srgb, var(--fc) 16%, var(--surface)) 0%, var(--surface) 62%);}
+  .focus.brk{--fc:var(--tertiary);}
   .focus.open{display:flex; animation:fcIn .3s ease;} @keyframes fcIn{from{opacity:0; transform:translateY(24px)}to{opacity:1; transform:none}}
   .focus .fc-top{width:100%; max-width:420px; display:flex; align-items:center; justify-content:space-between;}
-  .focus .fc-mode{font-size:.78rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--primary);}
-  .focus .fc-task{font-size:1.25rem; font-weight:800; text-align:center; margin:22px 0 4px; max-width:420px; line-height:1.25;}
-  .focus .fc-sub{font-size:.84rem; color:var(--on-surface-variant); text-align:center; min-height:1.2em;}
-  .fc-ring{position:relative; width:min(72vw,290px); aspect-ratio:1; margin:26px 0;}
-  .fc-ring svg{width:100%; height:100%; transform:rotate(-90deg);} .fc-ring circle{fill:none; stroke-width:9; stroke-linecap:round;}
-  .fc-ring .bg{stroke:var(--surface-container-highest);} .fc-ring .fg{stroke:var(--primary); transition:stroke-dashoffset .5s linear;}
-  .focus.brk .fc-ring .fg{stroke:var(--tertiary);}
-  .fc-time{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:3.2rem; font-weight:300; font-variant-numeric:tabular-nums; letter-spacing:-1px;}
-  .fc-btns{display:flex; flex-direction:column; gap:10px; width:100%; max-width:360px;}
+  .focus .fc-mode{display:inline-flex; align-items:center; gap:7px; font-size:.74rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--fc); background:color-mix(in srgb, var(--fc) 13%, transparent); padding:7px 13px; border-radius:20px;}
+  .focus .fc-mode i{width:7px; height:7px; border-radius:50%; background:var(--fc);} .focus.run .fc-mode i{animation:fcBlink 1.6s ease-in-out infinite;} @keyframes fcBlink{50%{opacity:.25}}
+  .focus .fc-task{display:flex; flex-direction:column; align-items:center; gap:4px; margin:18px 0 0; max-width:420px; text-align:center;}
+  .focus .fc-task b{font-size:1.3rem; font-weight:800; line-height:1.25; overflow-wrap:anywhere;}
+  .focus .fc-sub{font-size:.84rem; color:var(--on-surface-variant); text-align:center; min-height:1.2em; margin-top:6px;}
+  .fc-ring{position:relative; width:min(76vw,300px); aspect-ratio:1; margin:22px 0 20px; flex-shrink:0;}
+  .fc-ring::before{content:""; position:absolute; inset:7%; border-radius:50%; background:color-mix(in srgb, var(--fc) 9%, var(--surface)); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--fc) 14%, transparent);}
+  .focus.run .fc-ring::after{content:""; position:absolute; inset:2%; border-radius:50%; box-shadow:0 0 0 0 color-mix(in srgb, var(--fc) 35%, transparent); animation:fcPulse 2.4s ease-out infinite;} @keyframes fcPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--fc) 32%, transparent)}100%{box-shadow:0 0 0 22px transparent}}
+  .fc-ring svg{position:relative; width:100%; height:100%; transform:rotate(-90deg); overflow:visible; z-index:1;} .fc-ring circle.t{fill:none; stroke-width:5; stroke-linecap:round;}
+  .fc-ring .bg{stroke:color-mix(in srgb, var(--fc) 16%, var(--surface-container-highest));} .fc-ring .fg{stroke:var(--fc); transition:stroke-dashoffset .5s linear;}
+  .fc-ring .tick{stroke:color-mix(in srgb, var(--fc) 30%, transparent); stroke-width:.7; stroke-linecap:round;}
+  .fc-ring .dot{fill:var(--fc); stroke:var(--surface); stroke-width:1.6; transition:transform .5s linear; transform-origin:50px 50px;}
+  .fc-mid{position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;}
+  .fc-time{font-size:3.1rem; font-weight:300; font-variant-numeric:tabular-nums; letter-spacing:-1.5px; line-height:1;}
+  .fc-cap{font-size:.72rem; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--on-surface-variant);}
+  .fc-lens{display:flex; gap:6px; padding:5px; border-radius:26px; background:color-mix(in srgb, var(--fc) 9%, transparent); margin-bottom:20px;}
+  .fc-lens button{height:40px; min-width:62px; padding:0 14px; border-radius:20px; font-weight:700; font-size:.88rem; color:var(--on-surface-variant); transition:all .2s;}
+  .fc-lens button.on{background:var(--fc); color:var(--on-primary); box-shadow:var(--shadow-1);}
+  .fc-btns{display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; max-width:360px;}
   .fc-row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
-  .fc-big{height:60px; border-radius:30px; background:var(--primary); color:var(--on-primary); font-weight:800; font-size:1rem; display:flex; align-items:center; justify-content:center; gap:10px; width:100%;}
+  .fc-ctl{display:flex; align-items:center; justify-content:center; gap:26px;}
+  .fc-ctl>div{display:flex; flex-direction:column; align-items:center; gap:7px; font-size:.72rem; font-weight:700; color:var(--on-surface-variant);}
+  .fc-circ{width:58px; height:58px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb, var(--fc) 12%, var(--surface-container)); color:var(--on-surface); font-weight:800; font-size:.95rem; transition:transform .15s;} .fc-circ:active{transform:scale(.93);}
+  .fc-circ svg{width:24px; height:24px;}
+  .fc-circ.main{width:84px; height:84px; background:var(--fc); color:var(--on-primary); box-shadow:0 8px 22px color-mix(in srgb, var(--fc) 38%, transparent);} .fc-circ.main svg{width:34px; height:34px;}
+  .fc-big{height:58px; border-radius:29px; background:var(--fc); color:var(--on-primary); font-weight:800; font-size:1rem; display:flex; align-items:center; justify-content:center; gap:10px; width:100%; box-shadow:0 6px 18px color-mix(in srgb, var(--fc) 30%, transparent);}
   .fc-big svg{width:22px; height:22px;}
-  .fc-big.tonal{background:var(--secondary-container); color:var(--on-secondary-container);}
-  .fc-sm{height:44px; padding:0 18px; border-radius:22px; background:var(--surface-container-high); font-weight:700; font-size:.86rem;}
-  .fc-res{font-size:2.6rem; margin:10px 0 0;}
+  .fc-big.tonal{background:color-mix(in srgb, var(--fc) 14%, var(--surface-container)); color:var(--on-surface); box-shadow:none;}
+  .fc-sm{height:42px; padding:0 20px; border-radius:21px; font-weight:700; font-size:.86rem; color:var(--on-surface-variant);}
+  .fc-res{font-size:2.6rem;}
+  .fc-sum{display:flex; gap:10px; width:100%; max-width:360px; margin:0 0 16px;} .fc-sum div{flex:1; text-align:center; padding:12px 8px; border-radius:18px; background:color-mix(in srgb, var(--fc) 10%, transparent);} .fc-sum b{display:block; font-size:1.25rem;} .fc-sum small{font-size:.72rem; color:var(--on-surface-variant); font-weight:600;}
+  @media (prefers-reduced-motion:reduce){ .focus.run .fc-ring::after, .focus.run .fc-mode i{animation:none;} }
   .focusbar{position:fixed; top:calc(8px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:45; display:none; align-items:center; gap:10px;
     background:var(--primary); color:var(--on-primary); padding:9px 16px; border-radius:22px; font-size:.82rem; font-weight:700; box-shadow:var(--shadow-3); max-width:92%; cursor:pointer;}
   .focusbar.show{display:flex;} .focusbar svg{width:16px; height:16px; flex-shrink:0;} .focusbar b{font-variant-numeric:tabular-nums;} .focusbar span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -612,6 +643,15 @@
   .sg-mem{display:flex; flex-wrap:wrap; gap:8px;} .sg-mem .m{display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--outline-variant); border-radius:16px; padding:6px 12px; font-size:.84rem; font-weight:600;}
   .sg-mem .m button{width:20px; height:20px; border-radius:50%; font-size:.7rem; background:transparent; color:var(--on-surface-variant);}
   .sg-mem .m.free{background:transparent; border:1.5px dashed var(--outline-variant); color:var(--on-surface-variant); font-weight:500;}
+  .lockcard{display:flex; align-items:center; gap:12px; width:100%; text-align:left; margin-top:12px; padding:12px 14px; border-radius:16px; border:1px dashed var(--outline); color:var(--on-surface-variant); background:transparent; opacity:.78;}
+  .lockcard .li{width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:var(--surface-container-high); flex-shrink:0;} .lockcard .li svg{width:20px; height:20px; opacity:.7;}
+  .lockcard .lt{flex:1; min-width:0; display:flex; flex-direction:column;} .lockcard b{font-size:.9rem; font-weight:700;} .lockcard small{font-size:.76rem; margin-top:1px;}
+  .lockcard .lk svg{width:18px; height:18px;}
+  .lock-hero{text-align:center; padding:8px 6px 18px;} .lock-hero .em{font-size:3rem; animation:lkFloat 3s ease-in-out infinite;} @keyframes lkFloat{50%{transform:translateY(-6px)}}
+  .lock-hero h2{margin:6px 0 8px;} .lock-hero p{font-size:.92rem; line-height:1.55; color:var(--on-surface-variant); margin:0 0 12px;} .lock-hero .ft{font-size:.84rem; font-weight:600; color:var(--primary);}
+  .task .check.sgc{border-color:var(--primary); color:var(--primary);} .task .check:disabled{opacity:.5; cursor:default;}
+  .gd-hd{display:flex; align-items:center; gap:12px; margin-bottom:6px;} .gd-hd h2{margin:0; flex:1; min-width:0; overflow-wrap:anywhere;}
+  .gd-sec{margin:18px 0 8px; font-size:.74rem; font-weight:800; letter-spacing:.6px; color:var(--on-surface-variant); text-transform:uppercase; display:flex; justify-content:space-between;}
   .sg-btns{display:flex; flex-direction:column; gap:14px; margin-top:18px;} .sg-btns .btn{margin:0;}
   .sn-rows{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;} .sn-row{display:flex; align-items:center; gap:8px; padding:10px 12px; border:1px solid var(--outline-variant); border-radius:14px; font-size:.9rem;} .sn-row span{flex:1; min-width:0; overflow-wrap:anywhere;} .sn-row small{color:var(--on-surface-variant); white-space:nowrap;} .sn-row button{width:28px; height:28px; border-radius:50%; color:var(--on-surface-variant); font-size:1rem;}
   .sn-add{display:flex; gap:8px;} .sn-add input[type=text]{flex:1; min-width:0;} .sn-add input[type=number]{width:74px; flex:none;} .sn-add .btn-mini{height:48px; flex:none;}
@@ -745,6 +785,7 @@ function nextOcc(x){
 
 /* ================= Icons ================= */
 const I = {
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 10 18 19.5 6.5"/></svg>',
   flag:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg>',
   cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
@@ -1200,7 +1241,6 @@ function todayHTML(){
     <div class="pc-foot">${loadPill(L)}${L.state === "over" && light.length ? `<button class="btn-mini" data-action="lighten">Reporter ${light.length} tâche${light.length > 1 ? "s" : ""}</button>` : ""}</div>
   </div>`;
 
-  html += sharedBanner();
   { const r = S.reviews[curMonday()];
     if (r && r.intent) html += `<div class="intent-card ${fa(1)}">${I.target}<div><b>Cap de la semaine</b>${esc(r.intent)}</div></div>`; }
   if (ritualDue()) html += `
@@ -1221,7 +1261,7 @@ function todayHTML(){
     <div class="ba"><button class="btn-mini" data-action="overdue-today"><span>Tout garder pour aujourd'hui</span></button>
     <button class="btn-mini tonal" data-action="overdue-replan"><span>Replanifier…</span></button></div>
   </div>`;
-  if (new Date().getHours() >= 18 && !reviewDone(t)) html += `
+  if (eveningOpen() && !reviewDone(t)) html += `
   <div class="banner eve ${fa(1)}">
     <div class="bt">${I.moon}<span>C'est l'heure du bilan du soir (2 min)</span></div>
     <div class="ba"><button class="btn-mini" data-action="review"><span>Faire mon bilan</span></button></div>
@@ -1253,7 +1293,8 @@ function todayHTML(){
     if (inboxOpen) html += inbox.map((x, i) => taskHTML(x, i)).join("");
     else html += `<div class="free">Tâches sans date. Appuie sur « Afficher » pour les planifier.</div>`;
   }
-  if (!planned.length && !inbox.length && !sched.length) html += `<div class="empty ${fa(2)}">${I.inbox}<div class="t">Journée libre</div>Ajoute une tâche ci-dessus ou profite du calme.</div>`;
+  html += sgSharedSection();
+  if (!planned.length && !inbox.length && !sched.length && !sgMyTasks().length) html += `<div class="empty ${fa(2)}">${I.inbox}<div class="t">Journée libre</div>Ajoute une tâche ci-dessus ou profite du calme.</div>`;
   const hs = S.habits.filter(h => isSched(h, t));
   if (hs.length){
     html += sec("Habitudes du jour", `${hs.filter(h => h.days[t]).length}/${hs.length}`);
@@ -1295,6 +1336,7 @@ function weekHTML(){
 function allHTML(){
   let html = quickHTML();
   const open = S.tasks.filter(x => !x.done).sort(byDue);
+  html += sgSharedSection();
   html += sec("À faire", open.length);
   html += open.length ? open.map((x, i) => taskHTML(x, i)).join("") : `<div class="empty ${fa(1)}">${I.inbox}<div class="t">Tout est à jour</div>Aucune tâche en cours.</div>`;
   html += doneBlock();
@@ -1311,6 +1353,7 @@ function renderSearch(){
 }
 function renderTasks(){
   if (Q.trim()) return renderSearch();
+  if (SBUSER && Date.now() - SH.t > 20000){ SH.t = Date.now(); loadShared(); }
   $("#view").innerHTML = S.filter === "today" ? todayHTML() : S.filter === "day" ? dayHTML() : S.filter === "week" ? weekHTML() : allHTML();
 }
 
@@ -1419,7 +1462,7 @@ function renderStats(){
   <div class="card ${fa(0)}">
     <div style="font-weight:800;font-size:1rem">Bilan du jour</div>
     <div style="font-size:.84rem;color:var(--on-surface-variant);margin-top:4px">${dTot ? `${dN} sur ${dTot} faits aujourd'hui` : "Rien de prévu aujourd'hui"}${rv ? " · bilan enregistré ✓" : ""}</div>
-    <button class="btn btn-tonal btn-sm" style="margin-top:12px" data-action="review">${I.moon} ${rv ? "Modifier mon bilan du soir" : "Faire mon bilan du soir"}</button>
+    ${eveningOpen() ? `<button class="btn btn-tonal btn-sm" style="margin-top:12px" data-action="review">${I.moon} ${rv ? "Modifier mon bilan du soir" : "Faire mon bilan du soir"}</button>` : lockCardHTML("evening")}
   </div>
   <div class="card ${fa(1)}">
     <div style="font-weight:800;font-size:1rem">Charge des 7 prochains jours</div>
@@ -1434,7 +1477,7 @@ function renderStats(){
     <div class="stat-box"><div class="n" style="color:${overdue().length ? "var(--error)" : "var(--primary)"}">${overdue().length}</div><div class="l">En retard</div></div>
   </div>
   <button class="btn btn-tonal btn-sm" style="margin-top:12px" data-action="plan-week">${I.cal} Préparer ma semaine</button>
-  <button class="btn btn-tonal btn-sm" style="margin-top:8px" data-action="ritual">${I.wand} Rituel du dimanche</button>
+  ${ritualOpen() ? `<button class="btn btn-tonal btn-sm" style="margin-top:8px" data-action="ritual">${I.wand} Rituel du dimanche</button>` : lockCardHTML("ritual")}
   <div class="card ${fa(3)}" style="margin-top:16px">
     <div style="font-weight:800;font-size:1rem">Concentration</div>
     <div style="font-size:.84rem;color:var(--on-surface-variant);margin-top:4px;line-height:1.5">${focusMin ? `${fmtDur(focusMin)} de travail concentré ces 7 jours.` : "Lance une session depuis l'icône ⏱ d'une tâche."}
@@ -1559,12 +1602,17 @@ function renderTaskSheet(keep){
     <div class="field"><label>TITRE</label><input type="text" id="f-title" placeholder="Que faut-il faire ?" value="${esc(x.title)}"></div>
     <div class="field"><label>NOTES</label><textarea id="f-notes" placeholder="Détails, liens, idées…">${esc(x.notes)}</textarea></div>
     <div class="field"><label>QUAND</label>
-      <div class="row2"><input type="date" id="f-due" value="${x.due || ""}"><input type="time" id="f-time" value="${x.time || ""}" aria-label="Heure"></div>
+      <div class="row2">
+        <div class="pick ${x.due ? "" : "empty"}">${I.cal}<span class="v">${x.due ? esc(fmtDate(x.due)) : "Sans date"}</span><input type="date" id="f-due" value="${x.due || ""}" aria-label="Date"></div>
+        <div class="pick ${x.time ? "" : "empty"}">${I.clock}<span class="v">${x.time || "Heure"}</span>${x.time ? `<button type="button" class="x" data-tsel="clr-time" aria-label="Effacer l'heure">✕</button>` : ""}<input type="time" id="f-time" value="${x.time || ""}" aria-label="Heure"></div>
+      </div>
+      <div class="qchips">${[["today", "Aujourd'hui", today()], ["tomorrow", "Demain", addDays(today(), 1)], ["none", "Sans date", null]].map(([k, l, d]) => `<button class="gchip ${x.due === d ? "on" : ""}" data-tsel="qd" data-id="${k}">${l}</button>`).join("")}</div>
+      ${x.due ? `<div class="qchips" style="padding-top:0">${["09:00", "12:00", "14:00", "17:00", "19:00"].map(h => `<button class="gchip ${x.time === h ? "on" : ""}" data-tsel="qt" data-id="${h}">${h}</button>`).join("")}</div>` : ""}
       <div class="hint" id="f-load"></div>
     </div>
     <div class="field"><label>DURÉE ESTIMÉE</label><div class="gchips">
       ${DURS.map(d => `<button class="gchip ${x.dur === d ? "on" : ""}" data-tsel="dur" data-id="${d}">${fmtDur(d)}</button>`).join("")}</div></div>
-    <div class="field"><label>TEMPS DE CONCENTRATION</label><div class="spent-row"><span>${I.timer} ${x.spent ? fmtDur(x.spent) + (x.dur ? " sur " + fmtDur(x.dur) + " estimés" : "") : "Aucune session pour l'instant"}</span>
+    <div class="field"><label>TEMPS DE CONCENTRATION</label><div class="spent-row"><span class="sp-ic">${I.timer}</span><span class="sp-t"><span>${x.spent ? fmtDur(x.spent) : "Aucune session"}</span><small>${x.spent ? (x.dur ? "sur " + fmtDur(x.dur) + " estimés" : "de travail concentré") : "Lance un minuteur sur cette tâche"}</small></span>
       ${!isNew && !x.done ? `<button class="btn-mini" data-tsel="focus-go">Lancer une session</button>` : ""}</div></div>
     <div class="field"><label>RÉPÉTITION</label><div class="gchips">
       ${REPEATS.map(r => `<button class="gchip ${x.repeat === r.id ? "on" : ""}" data-tsel="repeat" data-id="${r.id}">${r.label}</button>`).join("")}</div></div>
@@ -1574,7 +1622,7 @@ function renderTaskSheet(keep){
       <button class="gchip ${x.focusDate ? "on" : ""}" data-tsel="focus">★ ${x.focusDate ? "Essentiel le " + fmtDate(x.focusDate).toLowerCase() : "Marquer comme essentiel"}</button></div>
     <div class="field"><label>GROUPE</label><div class="gchips">${grp}</div></div>
     ${gls}
-    <div class="field"><label>RAPPEL · NOTIFICATION (HEURE)</label><input type="time" id="f-remind" value="${x.remind || ""}">
+    <div class="field"><label>RAPPEL · NOTIFICATION (HEURE)</label><div class="pick ${x.remind ? "" : "empty"}">${I.bell}<span class="v">${x.remind ? "Rappel à " + x.remind : "Pas de rappel"}</span>${x.remind ? `<button type="button" class="x" data-tsel="clr-remind" aria-label="Retirer le rappel">✕</button>` : ""}<input type="time" id="f-remind" value="${x.remind || ""}" aria-label="Heure du rappel"></div>
       ${x.time ? `<div class="gchips" style="margin-top:8px"><button class="gchip" data-tsel="rem" data-id="0">À l'heure</button><button class="gchip" data-tsel="rem" data-id="10">10 min avant</button><button class="gchip" data-tsel="rem" data-id="30">30 min avant</button></div>` : ""}</div>
     <div class="field"><label>SOUS-TÂCHES (${x.subtasks.filter(s=>s.done).length}/${x.subtasks.length})</label>
       <div id="f-subs">${subs}</div>
@@ -1590,16 +1638,21 @@ function renderTaskSheet(keep){
   $("#f-title").addEventListener("input", e => x.title = e.target.value);
   $("#f-title").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); saveTaskSheet(); } });
   $("#f-notes").addEventListener("input", e => x.notes = e.target.value);
-  $("#f-due").addEventListener("change", e => { x.due = e.target.value || null; x.notified = null; loadHint(); });
+  $("#f-due").addEventListener("change", e => { x.due = e.target.value || null; x.notified = null; renderTaskSheet(true); });
   $("#f-time").addEventListener("change", e => { x.time = e.target.value || null; x.notified = null; renderTaskSheet(true); });
-  $("#f-remind").addEventListener("change", e => { x.remind = e.target.value || null; x.notified = null; });
+  $("#f-remind").addEventListener("change", e => { x.remind = e.target.value || null; x.notified = null; renderTaskSheet(true); });
+  sheet.querySelectorAll(".pick").forEach(p => p.addEventListener("click", e => { if (e.target.closest(".x")) return; const i = p.querySelector("input"); try { if (i && i.showPicker && e.target !== i) i.showPicker(); } catch(_){} }));
   $("#f-newsub").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); addSubFromSheet(); } });
   sheet.onclick = e => {
     if (!e.target.closest(".sub-edit")) commitActiveSubEdit();
     const el = e.target.closest("[data-tsel]"); if (!el) return;
     const a = el.dataset.tsel, v = el.dataset.id;
     if (a === "edit-sub"){ const row = el.closest(".subtask-row"); startSubEdit(row && row.querySelector(".sub-title"), "sheet", null, v); e.stopPropagation(); return; }
-    if (a === "group"){ x.groupId = v || null; renderTaskSheet(true); }
+    if (a === "qd"){ x.due = v === "today" ? today() : v === "tomorrow" ? addDays(today(), 1) : null; if (!x.due) x.time = null; x.notified = null; renderTaskSheet(true); }
+    else if (a === "qt"){ x.time = v; x.notified = null; renderTaskSheet(true); }
+    else if (a === "clr-time"){ x.time = null; x.notified = null; renderTaskSheet(true); }
+    else if (a === "clr-remind"){ x.remind = null; x.notified = null; renderTaskSheet(true); }
+    else if (a === "group"){ x.groupId = v || null; renderTaskSheet(true); }
     else if (a === "goal"){ x.goalId = v || null; renderTaskSheet(true); }
     else if (a === "prio"){ x.priority = +v; sheet.querySelectorAll("[data-tsel=prio]").forEach(b => b.classList.toggle("on", +b.dataset.id === x.priority)); }
     else if (a === "dur"){ x.dur = x.dur === +v ? null : +v; renderTaskSheet(true); }
@@ -1742,8 +1795,39 @@ function openFocusPicker(ds){
   };
 }
 
-/* ---------- Bilan du soir ---------- */
+/* ---------- Moments réservés : bilan du soir & rituel du dimanche ---------- */
+const EVENING_H = 18;
+const eveningOpen = () => reviewDone(today()) || new Date().getHours() >= EVENING_H;
+const ritualOpen = () => dow(today()) === 0;
+function untilEvening(){
+  const n = new Date(), m = (EVENING_H * 60) - (n.getHours() * 60 + n.getMinutes());
+  return m > 0 ? (m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + pad(m % 60) : "") : m + " min") : "";
+}
+const untilSunday = () => { const d = (7 - dow(today())) % 7; return d === 1 ? "demain" : "dans " + d + " jours"; };
+function lockInfo(kind){
+  if (kind === "evening"){
+    const w = untilEvening();
+    return { ico:I.moon, em:"🌙", title:"Bilan du soir", short:`Disponible à ${EVENING_H}:00${w ? " · dans " + w : ""}`,
+      head:"Pas encore l'heure", text:`Le bilan du soir s'ouvre à ${EVENING_H}:00, quand la journée a eu le temps d'exister. Reviens ${w ? "dans " + w : "plus tard"} : tu feras le point sur ce qui s'est vraiment passé.` , foot:"En attendant, avance sur tes essentielles du jour ✨" };
+  }
+  return { ico:I.wand, em:"🌿", title:"Rituel du dimanche", short:`Réservé au dimanche · ${untilSunday()}`,
+    head:"Rendez-vous dimanche", text:`Le rituel est un moment calme pour regarder la semaine écoulée et préparer la suivante. Il s'ouvre ${dow(today()) === 6 ? "demain" : "le dimanche"} (${untilSunday()}).`, foot:"D'ici là, profite de ta semaine : le rituel t'attend 🌿" };
+}
+function lockCardHTML(kind, extra){
+  const L = lockInfo(kind);
+  return `<button class="lockcard" data-action="locked" data-id="${kind}" aria-disabled="true" ${extra || ""}>
+    <span class="li">${L.ico}</span><span class="lt"><b>${L.title}</b><small>${L.short}</small></span><span class="lk">${I.lock}</span></button>`;
+}
+function openLocked(kind){
+  const L = lockInfo(kind);
+  SH.mode = "lock";
+  openSheet(`<div class="handle"></div>
+    <div class="lock-hero"><div class="em">${L.em}</div><h2>${L.head}</h2><p>${L.text}</p><div class="ft">${L.foot}</div></div>
+    <button class="btn btn-filled" data-c="ok">Compris</button>`);
+  sheet.onclick = e => { if (e.target.closest("[data-c]")) closeSheet(); };
+}
 function openEvening(){
+  if (!eveningOpen()){ openLocked("evening"); return; }
   const t = today(), rv = S.reviews[t] || { note:"", mood:0 };
   let note = rv.note, mood = rv.mood;
   const build = keep => {
@@ -1778,6 +1862,39 @@ function openEvening(){
     };
   };
   build(false);
+}
+
+/* ---------- Détail d'un objectif personnel ---------- */
+function openGoalDetail(id, keep){
+  const g = S.goals.find(x => x.id === id); if (!g) return;
+  SH.mode = "goal";
+  const st = goalStats(g);
+  const open = st.ts.filter(x => !x.done).sort(byDue), dn = st.ts.filter(x => x.done).sort((a, b) => (b.doneAt || "") < (a.doneAt || "") ? -1 : 1);
+  const row = (x, i) => `<div class="task ${x.done ? "done" : ""}" data-p="${x.done ? 0 : x.priority}" data-id="${x.id}"><div class="task-main" data-gd="edit" data-id="${x.id}">
+      <button class="check" data-gd="tog" data-id="${x.id}" aria-label="${x.done ? "Rouvrir" : "Terminer"}">${I.check}</button>
+      <div class="task-body"><div class="task-title">${esc(x.title)}</div>
+        <div class="task-meta">${x.due ? `<span class="meta ${!x.done && x.due < today() ? "overdue" : ""}">${I.cal}${fmtDate(x.due)}</span>` : ""}${x.dur ? `<span class="meta">${I.clock}${fmtDur(x.dur)}</span>` : ""}${x.subtasks.length ? `<span class="meta">${x.subtasks.filter(s => s.done).length}/${x.subtasks.length}</span>` : ""}</div></div></div></div>`;
+  openSheet(`<div class="handle"></div>
+    <div class="gd-hd"><div class="habit-ico" style="background:color-mix(in srgb, ${g.color} 16%, transparent); color:${g.color}">${habitIcon(g.icon, 24)}</div><h2>${esc(g.name)}</h2><b style="color:${g.color};font-size:1.1rem">${st.ts.length ? st.pct + "%" : "—"}</b></div>
+    <div class="goal-meta" style="margin-bottom:8px">${g.due ? `<span>${dueLabel(g.due)}</span>` : ""}<span>${st.done}/${st.ts.length} tâche${st.ts.length > 1 ? "s" : ""}</span></div>
+    <div class="gtrack"><div style="width:${st.pct}%; background:${g.color}"></div></div>
+    <div class="gd-sec"><span>À faire</span><span>${open.length}</span></div>
+    ${open.length ? open.map(row).join("") : `<p class="goal-next" style="margin:0">${st.ts.length ? "Tout est fait, bravo 🎉" : "Aucune tâche liée pour l'instant."}</p>`}
+    ${dn.length ? `<div class="gd-sec"><span>Terminées</span><span>${dn.length}</span></div>${dn.map(row).join("")}` : ""}
+    ${st.hs.length ? `<div class="gd-sec"><span>Habitudes liées</span><span>${st.hs.length}</span></div>${st.hs.map(h => `<div class="goal-meta" style="margin:6px 0"><span style="color:${h.color}">${habitIcon(h.icon, 14)} ${esc(h.name)} · ${adh(h)}%</span></div>`).join("")}` : ""}
+    <div class="sg-btns"><button class="btn btn-tonal" data-gd="add">${I.plus} Ajouter une tâche</button><button class="btn btn-tonal" data-gd="edit-goal">${I.edit} Modifier l'objectif</button></div>`, !!keep);
+  sheet.onclick = e => {
+    const el = e.target.closest("[data-gd]"); if (!el) return;
+    const a = el.dataset.gd, tid = el.dataset.id;
+    if (a === "tog"){
+      const x = S.tasks.find(t => t.id === tid); if (!x) return;
+      const sp = setTaskDone(x, !x.done); render(); openGoalDetail(id, true);
+      if (x.done) toast(sp ? "Bien joué 👏 Prochaine : " + fmtDate(sp.due).toLowerCase() : "Bien joué 👏");
+    }
+    else if (a === "edit") openTaskSheet(tid);
+    else if (a === "add") openTaskSheet(null, { goalId:id });
+    else if (a === "edit-goal") openGoalSheet(id);
+  };
 }
 
 /* ---------- Habitude ---------- */
@@ -2357,29 +2474,39 @@ function renderFocus(){
   const x = focusTask(), brk = f.mode === "break", R = 44, C = 2 * Math.PI * R;
   const rem = fcRemain(f), pct = f.state === "done" ? 1 : fcElapsed(f) / (f.len * 60000);
   el.classList.toggle("brk", brk);
-  let sub = "", mid = "", btns = "";
+  let sub = "", mid = "", btns = "", cap = brk ? "Pause" : "Restant", big = mmss(f.state === "ready" ? f.len * 60000 : rem), sum = "";
+  const spentNow = x ? (x.spent || 0) : 0;
   if (f.state === "ready"){
+    cap = "Prêt";
     sub = x && x.dur ? `Estimé : ${fmtDur(x.dur)}${x.spent ? " · déjà " + fmtDur(x.spent) : ""}` : (x && x.spent ? "Déjà " + fmtDur(x.spent) : "Une seule chose, sans distraction");
-    mid = `<div class="fc-row" style="margin-bottom:18px">${FOCUS_LENS.map(n => `<button class="gchip ${f.len === n ? "on" : ""}" data-fc="len" data-id="${n}">${n} min</button>`).join("")}</div>`;
+    mid = `<div class="fc-lens">${FOCUS_LENS.map(n => `<button class="${f.len === n ? "on" : ""}" data-fc="len" data-id="${n}">${n} min</button>`).join("")}</div>`;
     btns = `<button class="fc-big" data-fc="start">${I.play} Démarrer</button><button class="fc-sm" data-fc="cancel">Annuler</button>`;
   } else if (f.state === "done"){
-    sub = f.res ? `+${f.res} min ajoutées${x && x.dur ? ` · ${fmtDur(x.spent || 0)} sur ${fmtDur(x.dur)} estimés` : ""}` : "";
-    btns = `<button class="fc-big tonal" data-fc="break5">${I.timer} Pause de 5 min</button>
+    cap = "Terminé"; big = "🎉";
+    sub = brk ? "" : (x && x.dur ? `${fmtDur(spentNow)} sur ${fmtDur(x.dur)} estimés` : "");
+    sum = f.res ? `<div class="fc-sum"><div><b>+${f.res} min</b><small>cette session</small></div><div><b>${fmtDur(spentNow)}</b><small>au total sur la tâche</small></div></div>` : "";
+    btns = `${sum}<button class="fc-big tonal" data-fc="break5">${I.timer} Pause de 5 min</button>
       <button class="fc-big tonal" data-fc="again">${I.play} Encore ${f.len} min</button>
       ${x && !x.done ? `<button class="fc-big" data-fc="done">${I.check} Tâche terminée</button>` : ""}
       <button class="fc-sm" data-fc="close">Fermer</button>`;
   } else {
     sub = brk ? "Respire, bois un verre d'eau" : (x && x.dur ? `Estimé : ${fmtDur(x.dur)}${(x.spent || 0) + Math.round(fcElapsed(f) / 60000) ? " · fait " + fmtDur((x.spent || 0) + Math.round(fcElapsed(f) / 60000) - f.logged) : ""}` : "Reste sur cette seule tâche");
-    btns = f.running ? `<button class="fc-big" data-fc="pause">${I.pause} Pause</button>` : `<button class="fc-big" data-fc="resume">${I.play} Reprendre</button>`;
-    btns += `<div class="fc-row">${brk ? "" : `<button class="fc-sm" data-fc="plus">+ 5 min</button>`}<button class="fc-sm" data-fc="finish">${brk ? "Passer la pause" : "Terminer"}</button></div>`;
+    btns = `<div class="fc-ctl">
+      <div>${brk ? `<span style="width:58px;height:58px"></span>` : `<button class="fc-circ" data-fc="plus" aria-label="Ajouter 5 minutes">+5</button>`}<span>${brk ? "" : "Minutes"}</span></div>
+      <div>${f.running ? `<button class="fc-circ main" data-fc="pause" aria-label="Pause">${I.pause}</button><span>Pause</span>` : `<button class="fc-circ main" data-fc="resume" aria-label="Reprendre">${I.play}</button><span>Reprendre</span>`}</div>
+      <div><button class="fc-circ" data-fc="finish" aria-label="${brk ? "Passer la pause" : "Terminer"}">${brk ? "⏭" : I.check}</button><span>${brk ? "Passer" : "Terminer"}</span></div></div>`;
   }
+  el.classList.toggle("run", !!f.running);
+  let ticks = ""; for (let i = 0; i < 60; i++){ const a = i * 6 * Math.PI / 180, r1 = i % 5 ? 47.2 : 46.4, r2 = 48.6; ticks += `<line class="tick" x1="${(50 + r1 * Math.cos(a)).toFixed(2)}" y1="${(50 + r1 * Math.sin(a)).toFixed(2)}" x2="${(50 + r2 * Math.cos(a)).toFixed(2)}" y2="${(50 + r2 * Math.sin(a)).toFixed(2)}"/>`; }
+  const R2 = 41, C2 = 2 * Math.PI * R2, p1 = Math.min(1, pct);
   el.innerHTML = `
-    <div class="fc-top"><span class="fc-mode">${brk ? "Pause" : f.state === "done" ? "Bravo !" : "Concentration"}</span>
+    <div class="fc-top"><span class="fc-mode"><i></i>${brk ? "Pause" : f.state === "done" ? "Bravo !" : "Concentration"}</span>
       <button class="icon-btn" data-fc="min" aria-label="Réduire">${I.chevD}</button></div>
-    <div class="fc-task">${x ? esc(x.title) : "Tâche supprimée"}</div>
+    <div class="fc-task"><b>${x ? esc(x.title) : "Tâche supprimée"}</b></div>
     <div class="fc-sub" id="fc-sub">${sub}</div>
-    <div class="fc-ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="${R}"/><circle class="fg" id="fc-fg" cx="50" cy="50" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - Math.min(1, pct))).toFixed(1)}"/></svg>
-      <div class="fc-time" id="fc-time">${f.state === "done" ? "🎉" : mmss(f.state === "ready" ? f.len * 60000 : rem)}</div></div>
+    <div class="fc-ring"><svg viewBox="0 0 100 100">${ticks}<circle class="t bg" cx="50" cy="50" r="${R2}"/><circle class="t fg" id="fc-fg" cx="50" cy="50" r="${R2}" stroke-dasharray="${C2.toFixed(1)}" stroke-dashoffset="${(C2 * (1 - p1)).toFixed(1)}"/>
+      <circle class="dot" id="fc-dot" cx="${50 + R2}" cy="50" r="3.2" style="transform:rotate(${(p1 * 360).toFixed(1)}deg)"/></svg>
+      <div class="fc-mid"><div class="fc-time" id="fc-time">${big}</div><div class="fc-cap">${cap}</div></div></div>
     ${mid}<div class="fc-btns">${btns}</div>`;
 }
 function renderFocusBar(){
@@ -2396,7 +2523,7 @@ function focusTick(){
     const r = fcRemain(f), t = $("#fc-time"), g = $("#fc-fg"), b = $("#fb-t");
     if (t) t.textContent = mmss(r);
     if (b) b.textContent = mmss(r);
-    if (g){ const C = 2 * Math.PI * 44; g.setAttribute("stroke-dashoffset", (C * (1 - Math.min(1, fcElapsed(f) / (f.len * 60000)))).toFixed(1)); }
+    if (g){ const C = 2 * Math.PI * 41, p = Math.min(1, fcElapsed(f) / (f.len * 60000)); g.setAttribute("stroke-dashoffset", (C * (1 - p)).toFixed(1)); const dt = $("#fc-dot"); if (dt) dt.style.transform = `rotate(${(p * 360).toFixed(1)}deg)`; }
   }
 }
 $("#focus").addEventListener("click", e => {
@@ -2450,6 +2577,7 @@ function balanceWeek(days){
 }
 let RT = null;
 function openRitual(step){
+  if (!RT && !ritualOpen()){ openLocked("ritual"); return; }
   const ws = weekStart();
   if (!RT) RT = { step:0, snap:null, intent:(S.reviews[ws] && S.reviews[ws].intent) || "", pick:new Set(S.tasks.filter(x => !x.done && x.focusDate === ws).map(x => x.id)) };
   if (step != null) RT.step = step;
@@ -2580,8 +2708,14 @@ function handleGo(g){
 
 
 /* ================= Version, nouveautés, à propos ================= */
-const APP_VERSION = "1.5";
+const APP_VERSION = "1.6";
 const NEWS = [
+  { v:"1.6", title:"Tout est relié", items:[
+    [I.link || I.tag, "Tâches partagées dans ta liste", "Les tâches qu'on t'a confiées (et celles à valider si tu es admin) apparaissent dans Aujourd'hui et Toutes, avec une coche pour terminer ou valider."],
+    [I.target, "Objectifs cliquables", "Touche un objectif : tu vois ses tâches et tu les termines directement depuis sa fiche."],
+    [I.lock, "Bilan du soir et rituel du dimanche", "Ils restent grisés avec un message tant que ce n'est pas le bon moment."],
+    [I.timer, "Concentration repensée", "Un minuteur plus clair, des boutons ronds et un résumé de session."],
+    [I.clock, "Heure et date plus nettes", "Un formulaire de tâche plus compact, avec des choix rapides."] ] },
   { v:"1.5", title:"Des objectifs à plusieurs", items:[
     [I.user, "Objectifs partagés", "Crée un objectif, fixe le nombre de personnes et ajoute les tâches. Tu es l'administrateur."],
     [I.tag, "Lien et QR code", "Une page publique avec le détail, les tâches et qui fait quoi. On y rejoint l'objectif."],
@@ -2654,7 +2788,7 @@ function sgRefreshUI(fromLoad){
     if (sgGoal(SH.cur)) openSharedGoal(SH.cur, true); else { SH.cur = null; closeSheet(); toast("Cet objectif n'est plus disponible"); }
   } else if (!sheet.classList.contains("open")){
     if (S.view === "goals") renderGoals();
-    else if (S.view === "tasks" && S.filter === "today") renderTasks();
+    else if (S.view === "tasks" && (S.filter === "today" || S.filter === "all")) renderTasks();
   }
 }
 async function loadShared(){
@@ -2671,6 +2805,35 @@ async function loadShared(){
 setInterval(() => { if (!document.hidden && SBUSER && (S.view === "goals" || SH.cur)) loadShared(); }, 45000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && SBUSER) loadShared(); });
 
+function sgMyTasks(){
+  if (!SBUSER) return [];
+  const out = [];
+  SH.list.forEach(g => { if (g.status === "done") return; g.tasks.forEach(t => {
+    if (t.status === "validated") return;
+    if (t.assignee_id === SBUSER.id) out.push({ g, t, k:t.status === "submitted" ? (g.role === "admin" ? "val" : "wait") : "mine" });
+    else if (g.role === "admin" && t.status === "submitted") out.push({ g, t, k:"val" });
+  }); });
+  return out;
+}
+function sgTaskListHTML(list){
+  return list.map(({ g, t, k }, i) => {
+    const ck = k === "wait" ? `<button class="check" disabled aria-label="En attente de validation">${I.clock}</button>`
+      : `<button class="check sgc" data-action="sg-ck" data-id="${t.id}" data-gid="${g.id}" aria-label="${k === "val" ? "Valider" : "J'ai terminé"}">${I.check}</button>`;
+    return `<div class="task ${fa(i)}" data-p="0"><div class="task-main" data-action="sg-open" data-id="${g.id}">${ck}
+      <div class="task-body"><div class="task-title">${esc(t.title)}</div>
+        <div class="task-meta"><span class="meta" style="color:${g.color}">${I.user}${esc(g.name)}</span>
+          ${t.dur ? `<span class="meta">${I.clock}${fmtDur(t.dur)}</span>` : ""}
+          ${k === "wait" ? `<span class="meta">En attente de validation</span>` : ""}
+          ${k === "val" ? `<span class="meta today">${esc(t.assignee_name || "Un membre")} a terminé · à valider</span>` : ""}
+          ${t.note && k === "mine" ? `<span class="meta overdue">Renvoyée : ${esc(t.note)}</span>` : ""}</div></div>
+      ${k === "val" ? `<div class="task-side"><button class="side-btn" data-action="sg-rej" data-id="${t.id}" data-gid="${g.id}" aria-label="Renvoyer">${I.snooze}</button></div>` : ""}
+    </div></div>`;
+  }).join("");
+}
+function sgSharedSection(){
+  const l = sgMyTasks(); if (!l.length) return "";
+  return sec("Objectifs partagés", l.length, `<button class="link-btn" data-action="nav" data-id="goals">Voir</button>`) + sgTaskListHTML(l);
+}
 function sharedBanner(){
   if (!SBUSER) return "";
   let mine = 0, pend = 0;
@@ -3676,6 +3839,17 @@ document.addEventListener("click", e => {
     openTaskSheet(null, { due:dayDs, time:hhmm(m) });
   }
   else if (a === "ritual") openRitual();
+  else if (a === "locked") openLocked(id);
+  else if (a === "sg-ck"){
+    const g = sgGoal(el.dataset.gid), t = g && g.tasks.find(y => y.id === id); if (!g || !t) return;
+    el.disabled = true;
+    (async () => {
+      const val = t.status === "submitted";
+      const r = await sgCall(val ? "sg_validate" : "sg_submit", val ? { p_task:id, p_ok:true, p_note:"" } : { p_task:id });
+      if (r && r.id){ sgUpsert(r); toast(val || g.role === "admin" ? "Tâche validée ✅" : "Envoyée à l'admin pour validation ✅"); } else el.disabled = false;
+    })();
+  }
+  else if (a === "sg-rej"){ const g = sgGoal(el.dataset.gid); if (g) sgReject(g, id); }
   else if (a === "sg-open") openSharedGoal(id);
   else if (a === "sg-new") openSharedNew();
   else if (a === "sg-joinbox") openJoinBox();
@@ -3724,7 +3898,7 @@ document.addEventListener("click", e => {
   }
   else if (a === "open-task") openTaskSheet(id);
   else if (a === "open-habit") openHabitSheet(id);
-  else if (a === "open-goal") openGoalSheet(id);
+  else if (a === "open-goal") openGoalDetail(id);
   else if (a === "toggle-habit-day"){
     const h = S.habits.find(x => x.id === id); if (!h) return;
     if (h.days[el.dataset.day]) delete h.days[el.dataset.day]; else h.days[el.dataset.day] = true;

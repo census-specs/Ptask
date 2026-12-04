@@ -14,6 +14,8 @@ Ptask est une PWA en JavaScript pur (un seul `index.html`, aucune étape de buil
 - **Objectifs partagés** : un administrateur crée l'objectif, fixe le nombre de personnes et les tâches. Chacun rejoint par lien ou QR code, marque ses tâches comme faites, l'administrateur valide. À la fin, une page de félicitations publique est partagée.
 - **Notifications push** (Web Push) pour les rappels et la fin des sessions de concentration.
 - **Hors ligne d'abord** : tout fonctionne sans réseau, la synchronisation se fait ensuite.
+- **Tout est relié** : tes tâches partagées apparaissent dans les listes, et un objectif (personnel ou partagé) ouvre ses tâches pour les terminer ou les valider.
+- **Moments réservés** : le bilan du soir (dès 18 h) et le rituel du dimanche restent grisés, avec un message, tant que ce n'est pas le moment.
 - Mode clair et sombre, écran « Nouveautés » à chaque mise à jour.
 
 ## Installation
