@@ -1,9 +1,11 @@
 /* Ptask — service worker
    - pré-charge l'application pour un usage 100 % hors ligne
    - ne supprime QUE ses propres caches (« ptask-… ») : sans danger si tes autres apps sont sur le même domaine
-   - réseau d'abord (tu reçois toujours la dernière version), cache en secours
+   - v1.6.2 : démarrage instantané — on sert d'abord le cache, le réseau rafraîchit en arrière-plan ;
+     la version fraîche est donc affichée au lancement suivant, et IMMÉDIATEMENT quand VERSION change
+     (installation re-télécharge tout + l'app recharge la page quand le nouveau service worker s'active).
    Pour forcer une mise à jour chez tous les utilisateurs : change le numéro de VERSION. */
-const VERSION = "ptask-v1.6.1";
+const VERSION = "ptask-v1.6.2";
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
@@ -12,8 +14,7 @@ const SHELL = [
 ];
 
 self.addEventListener("install", e => {
-  /* v1.6.1 : l'installation ne peut plus échouer en bloc si un fichier manque
-     (avant : addAll() tout-ou-rien — c'est ce qui bloquait les appareils sur la v1.4).
+  /* Un fichier manquant ne fait plus échouer toute l'installation (v1.6.1).
      « cache: reload » force le téléchargement depuis le réseau, pas depuis le cache HTTP. */
   e.waitUntil(
     caches.open(VERSION)
@@ -33,14 +34,26 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(
-    fetch(req)
-      .then(res => {
-        if (res && res.ok){ const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then(m => m || caches.match("index.html")))
-  );
+
+  e.respondWith((async () => {
+    const path = new URL(req.url).pathname;
+    const isPage = req.mode === "navigate" || path.endsWith("/") || /\/(index|p)\.html$/.test(path);
+
+    /* 1) Le cache répond tout de suite (démarrage instantané, même réseau lent).
+       2) En parallèle, le réseau rafraîchit le cache pour le prochain lancement.
+       3) Nouvelle VERSION => tout est re-téléchargé à l'installation + rechargement
+          automatique de la page (côté app), donc la fraîcheur est immédiate à chaque release. */
+    const cached = await caches.match(req, { ignoreSearch: true })
+      .then(m => m || (isPage ? caches.match("index.html") : undefined));
+
+    const refresh = fetch(req).then(res => {
+      if (res && res.ok){ const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+      return res;
+    }).catch(() => null);
+    e.waitUntil(refresh);
+
+    return cached || refresh || Response.error();
+  })());
 });
 
 /* Notifications push (app fermée) : iOS exige d'afficher TOUJOURS une notification à la réception */
