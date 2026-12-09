@@ -3,7 +3,7 @@
    - ne supprime QUE ses propres caches (« ptask-… ») : sans danger si tes autres apps sont sur le même domaine
    - réseau d'abord (tu reçois toujours la dernière version), cache en secours
    Pour forcer une mise à jour chez tous les utilisateurs : change le numéro de VERSION. */
-const VERSION = "ptask-v1.6";
+const VERSION = "ptask-v1.6.1";
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
@@ -12,7 +12,14 @@ const SHELL = [
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  /* v1.6.1 : l'installation ne peut plus échouer en bloc si un fichier manque
+     (avant : addAll() tout-ou-rien — c'est ce qui bloquait les appareils sur la v1.4).
+     « cache: reload » force le téléchargement depuis le réseau, pas depuis le cache HTTP. */
+  e.waitUntil(
+    caches.open(VERSION)
+      .then(c => Promise.allSettled(SHELL.map(u => c.add(new Request(u, { cache: "reload" })))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", e => {
