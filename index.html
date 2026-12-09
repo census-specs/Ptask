@@ -3977,7 +3977,23 @@ function openIosInstall(){
 }
 function setupPWA(){
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      /* v1.6.1 : vérifie les mises à jour à chaque retour au premier plan de l'app ;
+         quand un nouveau service worker prend le contrôle, on recharge la page. */
+      const check = () => { try { reg.update(); } catch(e){} };
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", () => {
+          if (nw.state === "activated" && navigator.serviceWorker.controller) location.reload();
+        });
+      });
+    }).catch(() => {});
+    let __swRefreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (navigator.serviceWorker.controller && !__swRefreshing){ __swRefreshing = true; location.reload(); }
+    });
     navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.go) handleGo(e.data.go); });
   }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
