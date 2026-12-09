@@ -5,7 +5,7 @@
      la version fraîche est donc affichée au lancement suivant, et IMMÉDIATEMENT quand VERSION change
      (installation re-télécharge tout + l'app recharge la page quand le nouveau service worker s'active).
    Pour forcer une mise à jour chez tous les utilisateurs : change le numéro de VERSION. */
-const VERSION = "ptask-v1.7";
+const VERSION = "ptask-v1.7.1";
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
