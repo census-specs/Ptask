@@ -1,11 +1,11 @@
 /* Ptask — service worker
    - pré-charge l'application pour un usage 100 % hors ligne
    - ne supprime QUE ses propres caches (« ptask-… ») : sans danger si tes autres apps sont sur le même domaine
-   - v1.6.2 : démarrage instantané — on sert d'abord le cache, le réseau rafraîchit en arrière-plan ;
+   - v1.7 : démarrage instantané — on sert d'abord le cache, le réseau rafraîchit en arrière-plan ;
      la version fraîche est donc affichée au lancement suivant, et IMMÉDIATEMENT quand VERSION change
      (installation re-télécharge tout + l'app recharge la page quand le nouveau service worker s'active).
    Pour forcer une mise à jour chez tous les utilisateurs : change le numéro de VERSION. */
-const VERSION = "ptask-v1.6.2";
+const VERSION = "ptask-v1.7";
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
