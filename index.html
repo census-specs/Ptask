@@ -697,10 +697,6 @@
       <button class="icon-btn" data-action="toggle-search" id="searchBtn" aria-label="Rechercher">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       </button>
-      <button class="icon-btn" data-action="toggle-theme" id="themeBtn" aria-label="Thème"></button>
-      <button class="icon-btn" data-action="open-ai" aria-label="Assistant IA">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2.5l2.1 5.6 5.6 2.1-5.6 2.1L12 17.9l-2.1-5.6-5.6-2.1 5.6-2.1z"/><path d="M18.6 14.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></svg>
-      </button>
       <button class="icon-btn" data-action="open-settings" aria-label="Paramètres">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h13"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="19" cy="17" r="2"/></svg>
       </button>
@@ -1158,7 +1154,6 @@ function renderChrome(){
   const who = S.account && S.account.firstName ? ", " + S.account.firstName : (S.username ? ", " + S.username : "");
   $("#greeting").textContent = (h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir") + who + " 👋";
   $("#todayDate").textContent = new Date().toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long" });
-  $("#themeBtn").innerHTML = S.theme === "light" ? I.moon : I.sun;
   document.documentElement.dataset.theme = S.theme;
   $("#searchBtn").style.display = S.view === "tasks" ? "flex" : "none";
   $("#searchbar").classList.toggle("open", searchOpen && S.view === "tasks");
@@ -2248,7 +2243,7 @@ function openSettings(keep){
       </div>
       <div class="set-row" data-ssel="ai" style="cursor:pointer">
         <span class="ic">${I.sparkle}</span>
-        <div class="tx"><div class="t1">Assistant IA</div><div class="t2">${S.aiKey ? "Actif · " + S.aiModel.replace("gemini-", "") : "Clé Gemini gratuite à ajouter"}</div></div>
+        <div class="tx"><div class="t1">Assistant IA</div><div class="t2">${S.aiKey ? "Ouvrir la conversation · " + S.aiModel.replace("gemini-", "") : "Configurer ta clé Gemini gratuite"}</div></div>
         <span class="chev">${I.chevR}</span>
       </div>
       <div class="divider"></div>
@@ -2278,7 +2273,7 @@ function openSettings(keep){
     else if (a === "import") $("#importFile").click();
     else if (a === "clean"){ cleanOldDone(); openSettings(true); }
     else if (a === "reset") openResetConfirm();
-    else if (a === "ai") openAISetup();
+    else if (a === "ai"){ closeSheet(); if (S.aiKey) openAI(); else openAISetup(); }
     else if (a === "about") openAbout();
     else if (a === "signin") openLogin();
     else if (a === "sync-now") syncNow(true);
