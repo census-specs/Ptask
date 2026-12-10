@@ -368,12 +368,14 @@
   .ai-msg.err{align-self:stretch; max-width:100%; background:var(--error-container); color:var(--on-error-container); font-size:.82rem;}
   .ai-suggest{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;}
   .ai-suggest button{background:var(--surface-container); color:var(--on-surface-variant); border:1px solid var(--outline-variant); border-radius:16px; padding:8px 13px; font:inherit; font-size:.8rem; cursor:pointer;}
-  #aiScreen{position:fixed; inset:0; z-index:45; background:var(--surface); display:none; flex-direction:column; max-width:480px; margin:0 auto;}
-  #aiScreen.open{display:flex;}
-  .ai-topbar{display:flex; align-items:center; gap:6px; padding:calc(10px + env(safe-area-inset-top)) 10px 8px; border-bottom:1px solid var(--outline-variant); background:var(--surface);}
+  #aiScrim{position:fixed; inset:0; z-index:47; background:rgba(0,0,0,.4); opacity:0; pointer-events:none; transition:opacity .3s;}
+  #aiScrim.open{opacity:1; pointer-events:auto;}
+  #aiScreen{position:fixed; left:0; right:0; bottom:0; z-index:48; height:92dvh; max-width:480px; margin:0 auto; background:var(--surface-container-low); border-radius:28px 28px 0 0; display:flex; flex-direction:column; visibility:hidden; transform:translateY(100%); transition:transform .32s cubic-bezier(.2,.8,.2,1), visibility .32s; box-shadow:0 -12px 40px rgba(0,0,0,.28);}
+  #aiScreen.open{visibility:visible; transform:translateY(0);}
+  .ai-topbar{display:flex; align-items:center; gap:6px; padding:6px 10px 8px; border-bottom:1px solid var(--outline-variant); flex-shrink:0;}
   .ai-topbar .t{flex:1; min-width:0; font-weight:800; font-size:1rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center;}
   #ai-msgs{flex:1; overflow-y:auto; padding:14px 16px 8px; display:flex; flex-direction:column; gap:8px; align-items:stretch;}
-  .ai-input-row{display:flex; gap:8px; padding:8px 16px calc(10px + env(safe-area-inset-bottom)); background:var(--surface); border-top:1px solid var(--outline-variant);}
+  .ai-input-row{display:flex; gap:8px; padding:8px 16px calc(10px + env(safe-area-inset-bottom)); flex-shrink:0;}
   .ai-in{flex:1; min-width:0; background:var(--surface-container); border:1px solid var(--outline-variant); border-radius:22px; padding:12px 16px; font:inherit; font-size:.92rem; color:var(--on-surface); outline:none;}
   .ai-in:focus{border-color:var(--primary);}
   .ai-send{width:46px; height:46px; border-radius:50%; background:var(--primary); color:var(--on-primary); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;}
@@ -697,6 +699,9 @@
       <button class="icon-btn" data-action="toggle-search" id="searchBtn" aria-label="Rechercher">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       </button>
+      <button class="icon-btn" data-action="open-ai" aria-label="Assistant IA">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2.5l2.1 5.6 5.6 2.1-5.6 2.1L12 17.9l-2.1-5.6-5.6-2.1 5.6-2.1z"/><path d="M18.6 14.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></svg>
+      </button>
       <button class="icon-btn" data-action="open-settings" aria-label="Paramètres">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h13"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="19" cy="17" r="2"/></svg>
       </button>
@@ -717,6 +722,7 @@
   </button>
 
   <nav id="nav"></nav>
+  <div id="aiScrim" data-action="ai-close" aria-label="Fermer l assistant"></div>
   <div id="aiScreen" aria-label="Assistant Ptask"></div>
 </div>
 
@@ -3052,7 +3058,7 @@ function openAISetup(){
 function renderAI(){
   const sc = $("#aiScreen"); if (!sc) return;
   if (!S.aiKey){
-    sc.innerHTML = '<div class="ai-topbar"><button class="icon-btn" data-action="ai-close" aria-label="Retour">' + I.chevL + '</button><div class="t">Assistant ✨</div><span style="width:40px"></span></div>'
+    sc.innerHTML = '<div class="handle" style="margin:8px auto 0"></div><div class="ai-topbar"><button class="icon-btn" data-action="ai-close" aria-label="Fermer">✕</button><div class="t">Assistant ✨</div><span style="width:40px"></span></div>'
       + '<div id="ai-msgs"><div class="card ' + fa(0) + '" style="text-align:center;padding:26px 20px">'
       + '<div style="font-size:2.6rem;margin-bottom:10px">✨</div>'
       + '<div style="font-weight:800;font-size:1.05rem">Ton assistant Ptask</div>'
@@ -3070,8 +3076,8 @@ function renderAI(){
     + '<button data-action="ai-say" data-id="Crée une tâche : réviser vendredi à 18h">Crée une tâche : réviser vendredi à 18h</button>'
     + '<button data-action="ai-say" data-id="Note une bonne journée avec un mot gentil">Note une bonne journée 🙂</button>'
     + '<button data-action="ai-say" data-id="Quelles sont mes séries en cours ?">Mes séries en cours ?</button></div>';
-  sc.innerHTML = '<div class="ai-topbar">'
-    + '<button class="icon-btn" data-action="ai-close" aria-label="Retour">' + I.chevL + '</button>'
+  sc.innerHTML = '<div class="handle" style="margin:8px auto 0"></div><div class="ai-topbar">'
+    + '<button class="icon-btn" data-action="ai-close" aria-label="Fermer">✕</button>'
     + '<div class="t">' + esc(c.title) + '</div>'
     + '<button class="icon-btn" data-action="ai-new" aria-label="Nouvelle conversation">' + I.plus + '</button>'
     + '<button class="icon-btn" data-action="ai-chats" aria-label="Conversations">' + I.chevD + '</button></div>'
@@ -3086,22 +3092,25 @@ function renderAI(){
 function openAI(){
   const sc = $("#aiScreen"); if (!sc) return;
   sc.classList.add("open");
+  const scrim = $("#aiScrim"); if (scrim) scrim.classList.add("open");
   renderAI();
   const n = $("#ai-in");
-  if (n && S.aiKey) setTimeout(() => { try { n.focus(); } catch(e){} }, 150);
+  if (n && S.aiKey) setTimeout(() => { try { n.focus(); } catch(e){} }, 260);
 }
 function closeAI(){
   const sc = $("#aiScreen"); if (!sc) return;
   const n = $("#ai-in"); if (n) try { n.blur(); } catch(e){}
-  sc.classList.remove("open"); sc.style.height = "";
+  sc.classList.remove("open"); sc.style.top = ""; sc.style.bottom = ""; sc.style.height = "";
+  const scrim = $("#aiScrim"); if (scrim) scrim.classList.remove("open");
 }
-/* L écran de l assistant suit le clavier virtuel, façon messagerie */
+/* La feuille de l assistant suit le clavier virtuel, façon messagerie */
 if (typeof window !== "undefined" && window.visualViewport){
   const __vv = window.visualViewport;
   const __aiUpd = () => {
     const sc = $("#aiScreen"); if (!sc || !sc.classList.contains("open")) return;
     const lift = Math.max(0, window.innerHeight - __vv.height - __vv.offsetTop);
-    sc.style.height = lift > 0 ? (window.innerHeight - lift) + "px" : "";
+    if (lift > 0){ sc.style.top = __vv.offsetTop + "px"; sc.style.bottom = "auto"; sc.style.height = __vv.height + "px"; }
+    else { sc.style.top = ""; sc.style.bottom = ""; sc.style.height = ""; }
   };
   __vv.addEventListener("resize", __aiUpd); __vv.addEventListener("scroll", __aiUpd);
 }
