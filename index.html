@@ -358,6 +358,21 @@
 .note-item.m1 b{color:var(--on-error-container);}
 .note-item.m3{background:var(--primary-container); color:var(--on-primary-container); border-left:3px solid var(--primary);}
 .note-item.m3 b{color:var(--on-primary-container);}
+  /* ============ Assistant IA ============ */
+  .ai-head{display:flex; align-items:center; gap:8px; margin-bottom:12px;}
+  .ai-head .t{flex:1; font-weight:800; font-size:1rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .ai-list{display:flex; flex-direction:column; gap:8px;}
+  .ai-msg{max-width:86%; padding:10px 14px; border-radius:18px; font-size:.9rem; line-height:1.55; white-space:pre-wrap; word-break:break-word;}
+  .ai-msg.user{align-self:flex-end; background:var(--primary); color:var(--on-primary); border-bottom-right-radius:6px;}
+  .ai-msg.bot{align-self:flex-start; background:var(--surface-container); color:var(--on-surface); border-bottom-left-radius:6px;}
+  .ai-msg.err{align-self:stretch; max-width:100%; background:var(--error-container); color:var(--on-error-container); font-size:.82rem;}
+  .ai-suggest{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;}
+  .ai-suggest button{background:var(--surface-container); color:var(--on-surface-variant); border:1px solid var(--outline-variant); border-radius:16px; padding:8px 13px; font:inherit; font-size:.8rem; cursor:pointer;}
+  .ai-input-row{position:sticky; bottom:calc(72px + env(safe-area-inset-bottom)); display:flex; gap:8px; padding:10px 0 4px; z-index:5;}
+  .ai-in{flex:1; min-width:0; background:var(--surface-container); border:1px solid var(--outline-variant); border-radius:22px; padding:12px 16px; font:inherit; font-size:.92rem; color:var(--on-surface); outline:none;}
+  .ai-in:focus{border-color:var(--primary);}
+  .ai-send{width:46px; height:46px; border-radius:50%; background:var(--primary); color:var(--on-primary); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;}
+  .ai-send svg{width:20px; height:20px;}
 
   /* ============ Sheets ============ */
   .scrim{position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:40; opacity:0; pointer-events:none; transition:opacity .25s;}
@@ -789,6 +804,8 @@ function nextOcc(x){
 
 /* ================= Icons ================= */
 const I = {
+  sparkle:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.1 5.6 5.6 2.1-5.6 2.1L12 17.9l-2.1-5.6-5.6-2.1 5.6-2.1z"/><path d="M18.6 14.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.6 21.5 12 3.4 3.4v6.7L14 12 3.4 13.9z"/></svg>',
   lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 10 18 19.5 6.5"/></svg>',
   flag:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg>',
@@ -877,7 +894,7 @@ const REPEATS = [
 const DURS = [15, 30, 45, 60, 90, 120];
 const FREQ_ORDER = [1,2,3,4,5,6,0];
 const FREQ_LBL = {1:"L",2:"M",3:"M",4:"J",5:"V",6:"S",0:"D"};
-const VIEWS = ["tasks","calendar","habits","goals","stats"];
+const VIEWS = ["tasks","calendar","habits","goals","stats","ai"];
 let S = null;
 let anim = true, Q = "", searchOpen = false, inboxOpen = false, showOldDone = false, curDay = today();
 const expanded = new Set();
@@ -887,7 +904,7 @@ function seed(){
   return { groups:[], goals:[], tasks:[], habits:[], reviews:{}, theme:(typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light", view:"tasks", filter:"today",
     seed:"#65558F", notif:false, lastBackup:null, hintInstall:false, username:"", account:null, onboarded:false, maxDaily:6, capMin:480,
     workStart:"08:00", workEnd:"18:00", streakAlert:true, streakTime:"20:00", sundayAlert:true, sundayTime:"18:00", pushOn:false, hn:{}, focus:null,
-    calY:now.getFullYear(), calM:now.getMonth(), calSel:today() };
+    calY:now.getFullYear(), calM:now.getMonth(), calSel:today(), chats:[], curChat:null, aiKey:"", aiModel:"gemini-3.5-flash-lite" };
 }
 /* Nettoyage / validation : sert au chargement local ET à l'import d'une sauvegarde */
 function cleanState(o){
@@ -933,6 +950,12 @@ function cleanState(o){
   if (n.workEnd <= n.workStart){ n.workStart = "08:00"; n.workEnd = "18:00"; }
   n.streakAlert = o.streakAlert !== false; n.streakTime = okTime(o.streakTime) ? o.streakTime : "20:00";
   n.sundayAlert = o.sundayAlert !== false; n.sundayTime = okTime(o.sundayTime) ? o.sundayTime : "18:00";
+  /* Assistant IA : conversations et clé restent LOCALES (jamais synchronisées) */
+  n.chats = arr(o.chats).slice(0, 30).map(c2 => ({ id: okId(c2.id) ? c2.id : uid(), title: str(c2.title, 80), ts: +c2.ts || Date.now(),
+    messages: arr(c2.messages).slice(-60).map(m => ({ role: m.role === "user" ? "user" : "ai", text: str(m.text, 4000), ts: +m.ts || 0 })) }));
+  n.curChat = okId(o.curChat) ? o.curChat : null;
+  n.aiKey = str(o.aiKey, 200);
+  n.aiModel = AI_MODELS.includes(o.aiModel) ? o.aiModel : "gemini-3.5-flash-lite";
   return n;
 }
 function load(){
@@ -1105,7 +1128,8 @@ const NAV = [
   { id:"calendar", icon:I.cal,    label:"Agenda" },
   { id:"habits",   icon:I.repeat, label:"Habitudes" },
   { id:"goals",    icon:I.target, label:"Objectifs" },
-  { id:"stats",    icon:I.stats,  label:"Bilan" }
+  { id:"stats",    icon:I.stats,  label:"Bilan" },
+  { id:"ai",      icon:I.sparkle, label:"Assistant" }
 ];
 function buildNav(){
   $("#nav").innerHTML = `<span class="nav-ind" id="navInd"></span>` + NAV.map(n =>
@@ -1132,7 +1156,7 @@ function renderChrome(){
   $("#searchbar").classList.toggle("open", searchOpen && S.view === "tasks");
   const labels = { tasks:"Nouvelle tâche", calendar:"Nouvelle tâche", habits:"Nouvelle habitude", goals:"Nouvel objectif" };
   $("#fabLabel").textContent = labels[S.view] || "";
-  $("#fab").style.display = S.view === "stats" ? "none" : "flex";
+  $("#fab").style.display = (S.view === "stats" || S.view === "ai") ? "none" : "flex";
   updateNav();
   if (S.view === "tasks"){
     const f = [{ id:"today", label:"Aujourd'hui" }, { id:"day", label:"Journée" }, { id:"week", label:"7 jours" }, { id:"all", label:"Toutes" }];
@@ -1581,6 +1605,7 @@ function render(){
   else if (S.view === "calendar") renderCalendar();
   else if (S.view === "habits") renderHabits();
   else if (S.view === "goals") renderGoals();
+  else if (S.view === "ai") renderAI();
   else renderStats();
   anim = false; save(); updateBadge();
 }
@@ -2084,7 +2109,8 @@ function toggleNotif(){
 function exportData(){
   try {
     const o = JSON.parse(JSON.stringify(S));
-    if (o.account) delete o.account.password;      // le mot de passe n'est jamais exporté
+    if (o.account) delete o.account.password;
+    if (o.aiKey) delete o.aiKey;               // la clé API ne part jamais dans une sauvegarde      // le mot de passe n'est jamais exporté
     const blob = new Blob([JSON.stringify(o, null, 2)], { type:"application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "ptask-sauvegarde-" + today() + ".json";
@@ -2213,6 +2239,12 @@ function openSettings(keep){
         <span class="ic">${I.reset}</span>
         <div class="tx"><div class="t1">Réinitialiser</div><div class="t2">Effacer toutes les données locales</div></div>
       </div>
+      <div class="set-row" data-ssel="ai" style="cursor:pointer">
+        <span class="ic">${I.sparkle}</span>
+        <div class="tx"><div class="t1">Assistant IA</div><div class="t2">${S.aiKey ? "Actif · " + S.aiModel.replace("gemini-", "") : "Clé Gemini gratuite à ajouter"}</div></div>
+        <span class="chev">${I.chevR}</span>
+      </div>
+      <div class="divider"></div>
       <div class="set-row" data-ssel="about" style="cursor:pointer">
         <span class="ic">${I.info}</span>
         <div class="tx"><div class="t1">À propos</div><div class="t2">Version ${APP_VERSION} · nouveautés</div></div>
@@ -2239,6 +2271,7 @@ function openSettings(keep){
     else if (a === "import") $("#importFile").click();
     else if (a === "clean"){ cleanOldDone(); openSettings(true); }
     else if (a === "reset") openResetConfirm();
+    else if (a === "ai") openAISetup();
     else if (a === "about") openAbout();
     else if (a === "signin") openLogin();
     else if (a === "sync-now") syncNow(true);
@@ -2748,9 +2781,298 @@ function handleGo(g){
 }
 
 
+/* ================= Assistant IA (Gemini) ================= */
+const AI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
+const AI_DECL = [
+  { name:"add_task", description:"Crée une nouvelle tâche dans la liste", parameters:{ type:"OBJECT", properties:{ title:{ type:"STRING", description:"Titre de la tâche" }, date:{ type:"STRING", description:"Date AAAA-MM-JJ (facultatif)" }, time:{ type:"STRING", description:"Heure HH:MM (facultatif)" }, minutes:{ type:"INTEGER", description:"Durée estimée en minutes (facultatif)" }, group:{ type:"STRING", description:"Nom du groupe existant (facultatif)" }, goal:{ type:"STRING", description:"Nom de l objectif existant à lier (facultatif)" }, priority:{ type:"INTEGER", description:"0 normale, 1 haute, 2 urgente" }, notes:{ type:"STRING" } }, required:["title"] } },
+  { name:"update_task", description:"Modifie une tâche existante", parameters:{ type:"OBJECT", properties:{ task:{ type:"STRING", description:"id ou titre (ou partie du titre) de la tâche" }, title:{ type:"STRING" }, date:{ type:"STRING" }, time:{ type:"STRING" }, minutes:{ type:"INTEGER" }, notes:{ type:"STRING" } }, required:["task"] } },
+  { name:"complete_task", description:"Marque une tâche comme terminée", parameters:{ type:"OBJECT", properties:{ task:{ type:"STRING" } }, required:["task"] } },
+  { name:"delete_task", description:"Supprime définitivement une tâche (annulable via le toast)", parameters:{ type:"OBJECT", properties:{ task:{ type:"STRING" } }, required:["task"] } },
+  { name:"add_subtask", description:"Ajoute une sous-tâche à une tâche existante", parameters:{ type:"OBJECT", properties:{ task:{ type:"STRING" }, title:{ type:"STRING" } }, required:["task","title"] } },
+  { name:"complete_subtask", description:"Coche une sous-tâche comme faite", parameters:{ type:"OBJECT", properties:{ task:{ type:"STRING" }, subtask:{ type:"STRING", description:"titre ou partie du titre de la sous-tâche" } }, required:["task","subtask"] } },
+  { name:"add_habit", description:"Crée une habitude quotidienne ou hebdomadaire", parameters:{ type:"OBJECT", properties:{ name:{ type:"STRING" }, days:{ type:"ARRAY", items:{ type:"INTEGER" }, description:"jours 0=dimanche à 6=samedi ; vide = tous les jours" }, reminder_time:{ type:"STRING", description:"HH:MM (facultatif)" } }, required:["name"] } },
+  { name:"note_habit_today", description:"Marque une habitude comme faite aujourd hui", parameters:{ type:"OBJECT", properties:{ habit:{ type:"STRING" } }, required:["habit"] } },
+  { name:"delete_habit", description:"Supprime une habitude (annulable via le toast)", parameters:{ type:"OBJECT", properties:{ habit:{ type:"STRING" } }, required:["habit"] } },
+  { name:"add_goal", description:"Crée un objectif", parameters:{ type:"OBJECT", properties:{ name:{ type:"STRING" }, due:{ type:"STRING", description:"échéance AAAA-MM-JJ (facultatif)" } }, required:["name"] } },
+  { name:"delete_goal", description:"Supprime un objectif sans supprimer ses tâches (annulable via le toast)", parameters:{ type:"OBJECT", properties:{ goal:{ type:"STRING" } }, required:["goal"] } },
+  { name:"save_review", description:"Enregistre le bilan du jour (humeur et/ou note)", parameters:{ type:"OBJECT", properties:{ mood:{ type:"INTEGER", description:"1 = journée difficile, 2 = neutre, 3 = bonne journée" }, note:{ type:"STRING" } } } }
+];
+function aiFind(col, ref, f){
+  if (ref == null) return null;
+  const q = String(ref).toLowerCase().trim();
+  return S[col].find(x => x.id === ref) || S[col].find(x => String(x[f] || "").toLowerCase() === q)
+    || S[col].find(x => String(x[f] || "").toLowerCase().includes(q)) || null;
+}
+function aiDateVal(d){
+  if (d == null) return null;
+  const s = String(d).toLowerCase().trim();
+  if (!s) return null;
+  if (s === "aujourd hui" || s === "today") return today();
+  if (s === "demain" || s === "tomorrow") return addDays(today(), 1);
+  if (s === "hier" || s === "yesterday") return addDays(today(), -1);
+  return okDate(s) ? s : null;
+}
+function aiExec(name, a){
+  const t = today();
+  try {
+    if (name === "add_task"){
+      const title = String(a.title || "").trim(); if (!title) return { ok:false, msg:"Titre manquant." };
+      const g = a.group ? S.groups.find(x => x.name.toLowerCase().includes(String(a.group).toLowerCase())) : null;
+      const go = a.goal ? S.goals.find(x => x.name.toLowerCase().includes(String(a.goal).toLowerCase())) : null;
+      const due = aiDateVal(a.date), time = a.time && okTime(a.time) ? a.time : null;
+      const x = { id:uid(), title:title.slice(0,200), notes:String(a.notes || "").slice(0,2000), groupId:g ? g.id : null, goalId:go ? go.id : null,
+        priority:[0,1,2].includes(+a.priority) ? +a.priority : 0, due, time,
+        dur:(Number.isFinite(+a.minutes) && +a.minutes > 0) ? Math.min(Math.round(+a.minutes), 1440) : null,
+        remind:null, notified:null, repeat:"none", focusDate:null, spawned:null, done:false, doneAt:undefined, createdAt:t, spent:null, subtasks:[] };
+      S.tasks.push(x); save(); render();
+      return { ok:true, msg:"✅ Tâche créée : « " + x.title + " »" + (due ? " · " + fmtDate(due).toLowerCase() : "") + (time ? " · " + time : "") };
+    }
+    if (name === "update_task"){
+      const x = aiFind("tasks", a.task, "title"); if (!x) return { ok:false, msg:"Tâche introuvable." };
+      if (a.title) x.title = String(a.title).slice(0,200);
+      if (a.date != null) x.due = aiDateVal(a.date);
+      if (a.time != null) x.time = a.time && okTime(a.time) ? a.time : null;
+      if (a.minutes != null) x.dur = (Number.isFinite(+a.minutes) && +a.minutes > 0) ? Math.min(Math.round(+a.minutes), 1440) : null;
+      if (a.notes != null) x.notes = String(a.notes).slice(0,2000);
+      save(); render();
+      return { ok:true, msg:"✏️ Tâche mise à jour : « " + x.title + " »" };
+    }
+    if (name === "complete_task"){
+      const x = aiFind("tasks", a.task, "title"); if (!x) return { ok:false, msg:"Tâche introuvable." };
+      setTaskDone(x, true); save(); render();
+      return { ok:true, msg:"✅ Terminé : « " + x.title + " »" };
+    }
+    if (name === "delete_task"){
+      const x = aiFind("tasks", a.task, "title"); if (!x) return { ok:false, msg:"Tâche introuvable." };
+      const i = S.tasks.indexOf(x); S.tasks.splice(i,1); save(); render();
+      toast("Tâche supprimée", () => { S.tasks.splice(i,0,x); save(); render(); });
+      return { ok:true, msg:"🗑️ Supprimé : « " + x.title + " » (annulation possible dans la notification)" };
+    }
+    if (name === "add_subtask"){
+      const x = aiFind("tasks", a.task, "title"); if (!x) return { ok:false, msg:"Tâche introuvable." };
+      const s = { id:uid(), title:String(a.title || "").trim().slice(0,200), done:false };
+      if (!s.title) return { ok:false, msg:"Titre de la sous-tâche manquant." };
+      x.subtasks.push(s); save(); render();
+      return { ok:true, msg:"➕ Sous-tâche ajoutée à « " + x.title + " » : " + s.title };
+    }
+    if (name === "complete_subtask"){
+      const x = aiFind("tasks", a.task, "title"); if (!x) return { ok:false, msg:"Tâche introuvable." };
+      const q = String(a.subtask || "").toLowerCase().trim();
+      const s = x.subtasks.find(y => y.title.toLowerCase().includes(q)); if (!s) return { ok:false, msg:"Sous-tâche introuvable." };
+      s.done = true; if (x.subtasks.every(y => y.done)) setTaskDone(x, true);
+      save(); render();
+      return { ok:true, msg:"✅ Sous-tâche faite : " + s.title };
+    }
+    if (name === "add_habit"){
+      const nm = String(a.name || "").trim(); if (!nm) return { ok:false, msg:"Nom manquant." };
+      const fr = Array.isArray(a.days) && a.days.length ? [...new Set(a.days.map(Number).filter(d => d >= 0 && d <= 6))] : [0,1,2,3,4,5,6];
+      const h = { id:uid(), name:nm.slice(0,80), icon:"target", color:COLORS[0], days:{}, freq:fr, goalId:null,
+        remind:(a.reminder_time && okTime(a.reminder_time)) ? a.reminder_time : null };
+      S.habits.push(h); save(); render();
+      return { ok:true, msg:"✅ Habitude créée : « " + h.name + " »" };
+    }
+    if (name === "note_habit_today"){
+      const h = aiFind("habits", a.habit, "name"); if (!h) return { ok:false, msg:"Habitude introuvable." };
+      h.days[t] = true; save(); render();
+      return { ok:true, msg:"🔥 Noté : « " + h.name + " » faite aujourd hui (série : " + streakOf(h) + " j)" };
+    }
+    if (name === "delete_habit"){
+      const h = aiFind("habits", a.habit, "name"); if (!h) return { ok:false, msg:"Habitude introuvable." };
+      const i = S.habits.indexOf(h); S.habits.splice(i,1); save(); render();
+      toast("Habitude supprimée", () => { S.habits.splice(i,0,h); save(); render(); });
+      return { ok:true, msg:"🗑️ Supprimé : « " + h.name + " »" };
+    }
+    if (name === "add_goal"){
+      const nm = String(a.name || "").trim(); if (!nm) return { ok:false, msg:"Nom manquant." };
+      const g = { id:uid(), name:nm.slice(0,80), color:COLORS[0], icon:"target", due:aiDateVal(a.due) };
+      S.goals.push(g); save(); render();
+      return { ok:true, msg:"🎯 Objectif créé : « " + g.name + " »" };
+    }
+    if (name === "delete_goal"){
+      const g = aiFind("goals", a.goal, "name"); if (!g) return { ok:false, msg:"Objectif introuvable." };
+      const i = S.goals.indexOf(g); S.goals.splice(i,1);
+      S.tasks.forEach(x => { if (x.goalId === g.id) x.goalId = null; });
+      S.habits.forEach(h => { if (h.goalId === g.id) h.goalId = null; });
+      save(); render();
+      toast("Objectif supprimé", () => { S.goals.splice(i,0,g); save(); render(); });
+      return { ok:true, msg:"🗑️ Supprimé : « " + g.name + " »" };
+    }
+    if (name === "save_review"){
+      const patch = {};
+      if ([1,2,3].includes(+a.mood)) patch.mood = +a.mood;
+      if (a.note != null) patch.note = String(a.note).slice(0,500);
+      if (!patch.mood && !patch.note) return { ok:false, msg:"Rien à enregistrer." };
+      S.reviews[t] = Object.assign({ note:"", mood:0, focus:0, intent:"", wk:false }, S.reviews[t] || {}, patch);
+      save(); render();
+      return { ok:true, msg:"🌙 Bilan du jour enregistré." };
+    }
+    return { ok:false, msg:"Action inconnue : " + name };
+  } catch(e){ return { ok:false, msg:"Erreur : " + (e && e.message ? e.message : e) }; }
+}
+function aiContextData(){
+  const t = today();
+  const tasks = S.tasks.filter(x => !x.done || (x.doneAt && x.doneAt >= addDays(t, -7))).slice(0, 80).map(x => ({
+    id:x.id, titre:x.title, fait:!!x.done, date:x.due, heure:x.time, minutes:x.dur,
+    groupe:(S.groups.find(g => g.id === x.groupId) || {}).name,
+    objectif:(S.goals.find(g => g.id === x.goalId) || {}).name,
+    sous_taches:x.subtasks.length ? x.subtasks.map(s => ({ titre:s.title, fait:!!s.done })) : undefined
+  }));
+  const habits = S.habits.map(h => ({ id:h.id, nom:h.name, jours:h.freq, faite_aujourdhui:!!h.days[t], serie_jours:streakOf(h) }));
+  const goals = S.goals.map(g => ({ id:g.id, nom:g.name, echeance:g.due }));
+  const rv = S.reviews[t] ? { humeur:S.reviews[t].mood, note:S.reviews[t].note } : null;
+  return JSON.stringify({ aujourdhui:t, jour:DOW[dow(t)], heure:new Date().toTimeString().slice(0,5), taches:tasks, habitudes:habits, objectifs:goals, bilan_du_jour:rv });
+}
+function aiSystem(){
+  return "Tu es l assistant intégré de Ptask, une app de productivité personnelle (tâches, sous-tâches, habitudes, objectifs, bilans du soir). "
+    + "Tu réponds toujours en français, de façon concise, claire et encourageante, en tutoyant l utilisateur. "
+    + "Pour toute action concrète (créer, modifier, terminer, supprimer, noter, bilan), tu DOIS utiliser les fonctions fournies : ne promets jamais une action sans l appeler. "
+    + "Pour les questions (que dois-je faire, qu ai-je prévu...), réponds directement à partir des données ci-dessous sans appeler de fonction. "
+    + "Utilise de préférence les ids fournis. Dates AAAA-MM-JJ, heures HH:MM. Si la demande est ambiguë, choisis l interprétation la plus probable. "
+    + "Après un ou plusieurs appels de fonction, confirme brièvement ce qui a été fait.\n\nDONNÉES ACTUELLES DE L UTILISATEUR :\n" + aiContextData();
+}
+function aiContents(c){
+  return c.messages.filter(m => !m.sys && !m.err).slice(-16)
+    .map(m => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.text || "…" }] }));
+}
+async function aiCall(contents){
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(S.aiModel) + ":generateContent?key=" + encodeURIComponent(S.aiKey);
+  const res = await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ systemInstruction:{ parts:[{ text: aiSystem() }] }, contents, tools:[{ functionDeclarations: AI_DECL }], generationConfig:{ temperature:0.4 } }) });
+  if (!res.ok){
+    let d = ""; try { d = (await res.json()).error.message || ""; } catch(e){}
+    if (res.status === 429) throw new Error("Quota gratuit de Gemini atteint pour aujourd hui. Réessaie demain ou choisis un autre modèle dans Paramètres.");
+    if (res.status === 400 && /api key/i.test(d)) throw new Error("Clé API refusée. Vérifie-la dans Paramètres > Assistant IA.");
+    throw new Error("Erreur Gemini " + res.status + (d ? " : " + d.slice(0, 200) : ""));
+  }
+  const data = await res.json();
+  if (!data.candidates || !data.candidates.length) throw new Error("Gemini n a pas renvoyé de réponse (contenu peut-être filtré).");
+  return (data.candidates[0].content && data.candidates[0].content.parts) || [];
+}
+async function aiSend(text){
+  if (!S.aiKey){ openAISetup(); return; }
+  const c = aiEnsure(); if (c.pending) return;
+  c.messages.push({ role:"user", text:String(text || "").slice(0, 2000), ts:Date.now() });
+  if (c.messages.filter(m => m.role === "user").length === 1 && !c.title) c.title = c.messages[0].text.slice(0, 40);
+  c.pending = true; save(); renderAI();
+  try {
+    const contents = aiContents(c);
+    let parts = await aiCall(contents);
+    for (let round = 0; round < 3; round++){
+      const calls = parts.filter(p => p.functionCall).map(p => p.functionCall);
+      const txt = parts.filter(p => p.text).map(p => p.text).join("");
+      if (!calls.length){ c.messages.push({ role:"ai", text: txt || "…", ts:Date.now() }); break; }
+      if (txt) c.messages.push({ role:"ai", text: txt, ts:Date.now() });
+      contents.push({ role:"model", parts: calls.map(cl => ({ functionCall: cl })) });
+      contents.push({ role:"user", parts: calls.map(cl => {
+        const r = aiExec(cl.name, cl.args || {});
+        c.messages.push({ role:"ai", text: r.msg, ts:Date.now(), sys:true });
+        return { functionResponse:{ name: cl.name, response:{ ok: r.ok, result: r.msg } } };
+      }) });
+      parts = await aiCall(contents);
+      if (round === 2){
+        const last = parts.filter(p => p.text).map(p => p.text).join("");
+        c.messages.push({ role:"ai", text: last || "C est fait ✅", ts:Date.now() });
+      }
+    }
+    c.pending = false; save(); renderAI();
+  } catch(err){
+    c.pending = false;
+    c.messages.push({ role:"ai", text:"⚠️ " + (err && err.message ? err.message : "Impossible de joindre l assistant."), ts:Date.now(), err:true });
+    save(); renderAI();
+  }
+}
+function aiSubmit(){ const n = $("#ai-in"); if (!n) return; const v = n.value.trim(); if (!v) return; n.value = ""; aiSend(v); }
+function aiChat(){ return S.chats.find(c => c.id === S.curChat) || null; }
+function aiEnsure(){ let c = aiChat(); if (!c) c = aiNewChat(); return c; }
+function aiNewChat(){ const c = { id:uid(), title:"Nouvelle conversation", ts:Date.now(), messages:[] }; S.chats.unshift(c); S.curChat = c.id; return c; }
+function aiDelChat(id){
+  const i = S.chats.findIndex(c => c.id === id); if (i < 0) return;
+  const c = S.chats.splice(i, 1)[0];
+  if (S.curChat === id) S.curChat = S.chats.length ? S.chats[0].id : null;
+  save(); renderAI();
+  toast("Conversation supprimée", () => { S.chats.splice(i, 0, c); S.curChat = c.id; save(); renderAI(); });
+}
+function aiChatsSheet(){
+  openSheet('<div class="handle"></div><h2>Conversations</h2>'
+    + '<button class="btn btn-tonal" id="ai-new2" style="width:100%;margin-bottom:6px">' + I.plus + ' Nouvelle conversation</button>'
+    + (S.chats.length ? S.chats.map(c2 =>
+        '<div class="set-row" data-open="' + c2.id + '" style="cursor:pointer">'
+        + '<span class="ic">' + I.sparkle + '</span>'
+        + '<div class="tx"><div class="t1">' + esc(c2.title) + '</div><div class="t2">'
+        + new Date(c2.ts).toLocaleDateString("fr-FR", { day:"numeric", month:"short" }) + ' · ' + c2.messages.length + ' message' + (c2.messages.length > 1 ? "s" : "") + '</div></div>'
+        + '<button class="icon-btn" data-del="' + c2.id + '" aria-label="Supprimer">' + I.trash + '</button></div>').join("")
+      : '<p style="font-size:.88rem;color:var(--on-surface-variant);text-align:center;padding:14px">Aucune autre conversation.</p>'));
+  $("#ai-new2").addEventListener("click", () => { aiNewChat(); save(); closeSheet(); renderAI(); });
+  sheet.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", e => {
+    if (e.target.closest("[data-del]")) return;
+    S.curChat = el.dataset.open; save(); closeSheet(); renderAI();
+  }));
+  sheet.querySelectorAll("[data-del]").forEach(el => el.addEventListener("click", e => {
+    e.stopPropagation(); aiDelChat(el.dataset.del); closeSheet();
+  }));
+}
+function openAISetup(){
+  openSheet('<div class="handle"></div><h2>Assistant IA ✨</h2>'
+    + '<p style="font-size:.88rem;line-height:1.6;color:var(--on-surface-variant);margin:0 0 16px">'
+    + '1. Ouvre <b>aistudio.google.com/apikey</b> (gratuit, sans carte bancaire).<br>2. Crée une clé API Gemini.<br>3. Colle-la ici : elle reste sur ton appareil, jamais dans le cloud ni les sauvegardes.</p>'
+    + '<div class="field"><label>CLÉ API GEMINI</label><input id="ai-key" type="password" value="' + esc(S.aiKey) + '" placeholder="AIza…" autocomplete="off"></div>'
+    + '<div class="field"><label>MODÈLE</label><div class="seg" style="width:100%">'
+    + AI_MODELS.map(m => '<button data-aim="' + m + '" class="' + (S.aiModel === m ? "on" : "") + '">' + m.replace("gemini-", "") + '</button>').join("")
+    + '</div><p style="font-size:.74rem;color:var(--on-surface-variant);margin:6px 0 0">3.5-flash-lite : le plus de requêtes gratuites. 3.8-flash : plus intelligent, quota gratuit très limité.</p></div>'
+    + '<div style="display:flex;gap:10px">'
+    + (S.aiKey ? '<button class="btn btn-tonal" id="ai-key-clear" style="flex:1;margin-top:0">Retirer la clé</button>' : "")
+    + '<button class="btn btn-filled" id="ai-key-save" style="flex:1;margin-top:0">Enregistrer</button></div>');
+  $("#ai-key-save").addEventListener("click", () => {
+    const v = ($("#ai-key").value || "").trim();
+    S.aiKey = v.slice(0, 200); save();
+    toast(v ? "Assistant activé ✨" : "Clé effacée");
+    closeSheet(); render();
+  });
+  sheet.querySelectorAll("[data-aim]").forEach(b => b.addEventListener("click", () => {
+    S.aiModel = b.dataset.aim; save();
+    sheet.querySelectorAll("[data-aim]").forEach(x => x.classList.toggle("on", x === b));
+  }));
+  const clr = $("#ai-key-clear");
+  if (clr) clr.addEventListener("click", () => { S.aiKey = ""; save(); closeSheet(); toast("Clé retirée"); render(); });
+}
+function renderAI(){
+  if (!S.aiKey){
+    $("#view").innerHTML = '<div class="card ' + fa(0) + '" style="text-align:center;padding:26px 20px">'
+      + '<div style="font-size:2.6rem;margin-bottom:10px">✨</div>'
+      + '<div style="font-weight:800;font-size:1.05rem">Ton assistant Ptask</div>'
+      + '<p style="font-size:.86rem;color:var(--on-surface-variant);line-height:1.6;margin:10px 0 18px">'
+      + '« Ajoute un cours de maths demain à 15h »<br>« Qu’ai-je à faire cette semaine ? »<br>« Marque ma course comme faite »<br>« Note une bonne journée »</p>'
+      + '<button class="btn btn-filled" data-action="ai-setup">Configurer l assistant (2 min)</button>'
+      + '<p style="font-size:.72rem;color:var(--on-surface-variant);margin-top:14px">Nécessite une clé Gemini gratuite et une connexion internet.</p></div>';
+    return;
+  }
+  const c = aiChat(); if (!c){ aiNewChat(); return renderAI(); }
+  const msgs = c.messages.map(m => '<div class="ai-msg ' + (m.err ? "err" : m.role === "user" ? "user" : "bot") + '">' + esc(m.text) + '</div>').join("");
+  const sugg = c.messages.length ? "" :
+    '<div class="ai-suggest">'
+    + '<button data-action="ai-say" data-id="Qu’ai-je à faire demain ?">Qu’ai-je à faire demain ?</button>'
+    + '<button data-action="ai-say" data-id="Crée une tâche : réviser vendredi à 18h">Crée une tâche : réviser vendredi à 18h</button>'
+    + '<button data-action="ai-say" data-id="Note une bonne journée avec un mot gentil">Note une bonne journée 🙂</button>'
+    + '<button data-action="ai-say" data-id="Quelles sont mes séries en cours ?">Mes séries en cours ?</button></div>';
+  $("#view").innerHTML = '<div class="ai-head"><div class="t">' + esc(c.title) + '</div>'
+    + '<button class="icon-btn" data-action="ai-new" aria-label="Nouvelle conversation">' + I.plus + '</button>'
+    + '<button class="icon-btn" data-action="ai-chats" aria-label="Conversations">' + I.chevD + '</button></div>'
+    + '<div class="ai-list">' + msgs + (c.pending ? '<div class="ai-msg bot">✨ réfléchit…</div>' : '') + '</div>'
+    + sugg
+    + '<div class="ai-input-row"><input id="ai-in" class="ai-in" placeholder="Demande quelque chose…" autocomplete="off">'
+    + '<button class="ai-send" data-action="ai-send" aria-label="Envoyer">' + I.send + '</button></div>';
+  const n = $("#ai-in");
+  if (n) n.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); aiSubmit(); } });
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
 /* ================= Version, nouveautés, à propos ================= */
-const APP_VERSION = "1.7";
+const APP_VERSION = "1.8";
 const NEWS = [
+  { v:"1.8", title:"Ton assistant Ptask", items:[
+    [I.sparkle, "Un assistant en langage naturel", "Écris « Crée un rdv dentiste vendredi à 10h » : il crée, modifie, termine ou supprime tâches, sous-tâches, habitudes et objectifs, et remplit ton bilan du soir."],
+    [I.check, "Conversations multiples", "Autant de conversations que tu veux, avec titres automatiques et suppression."],
+    [I.info, "Ta clé Gemini, ton contrôle", "Une clé gratuite à coller dans Paramètres > Assistant IA. Elle reste sur ton appareil ; l assistant a besoin du réseau."] ] },
   { v:"1.7", title:"Ta semaine, en clair", items:[
     [I.stats, "Ta semaine vs la précédente", "Dans le Bilan : tâches finies, habitudes, humeur et concentration comparés à la semaine passée, avec une synthèse en une phrase."],
     [I.fire, "Ta meilleure série", "Ta série d'habitudes la plus solide est mise en avant, avec ton record des deux dernières semaines."],
@@ -3972,6 +4294,11 @@ document.addEventListener("click", e => {
   else if (a === "quick-add") quickAdd();
   else if (a === "ios-howto") openIosInstall();
   else if (a === "hint-later"){ S.hintInstall = true; render(); }
+  else if (a === "ai-setup") openAISetup();
+  else if (a === "ai-send") aiSubmit();
+  else if (a === "ai-say") aiSend(id);
+  else if (a === "ai-new"){ aiNewChat(); save(); renderAI(); }
+  else if (a === "ai-chats") aiChatsSheet();
 });
 document.addEventListener("keydown", e => {
   if (e.target && e.target.classList && e.target.classList.contains("sub-edit")){
