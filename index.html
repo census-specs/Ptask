@@ -279,7 +279,7 @@
   .nav-item.active .lbl{color:var(--on-surface);}
 
   /* ============ Bottom nav (iOS, quand l'app est lancée depuis l'écran d'accueil) ============ */
-  .ios{--nav-h:92px;}
+  .ios{--nav-h:92px; --nav-n:6;}   /* --nav-n : nombre d onglets, à mettre à jour si la barre évolue */
   .ios nav{
     bottom:calc(10px + env(safe-area-inset-bottom)); width:calc(100% - 28px); max-width:452px;
     padding:6px; border-radius:32px; touch-action:none; user-select:none; -webkit-user-select:none;
@@ -289,7 +289,7 @@
     box-shadow:0 10px 32px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.35);
   }
   .ios .nav-ind{
-    display:block; position:absolute; top:6px; bottom:6px; left:6px; width:calc((100% - 12px) / 5);
+    display:block; position:absolute; top:6px; bottom:6px; left:6px; width:calc((100% - 12px) / var(--nav-n));
     border-radius:26px; z-index:0; pointer-events:none;
     background:color-mix(in srgb, var(--primary) 13%, var(--surface-container-high));
     box-shadow:0 1px 4px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.3);
