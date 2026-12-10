@@ -2784,14 +2784,14 @@ function handleGo(g){
 /* ================= Assistant IA (Gemini) ================= */
 const AI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
 const AI_DECL = [
-  { name:"add_task", description:"Crée une nouvelle tâche dans la liste", parameters:{ type:"OBJECT", properties:{ title:{ type:"STRING", description:"Titre de la tâche" }, date:{ type:"STRING", description:"Date AAAA-MM-JJ (facultatif)" }, time:{ type:"STRING", description:"Heure HH:MM (facultatif)" }, minutes:{ type:"INTEGER", description:"Durée estimée en minutes (facultatif)" }, group:{ type:"STRING", description:"Nom du groupe existant (facultatif)" }, goal:{ type:"STRING", description:"Nom de l objectif existant à lier (facultatif)" }, priority:{ type:"INTEGER", description:"0 normale, 1 haute, 2 urgente" }, notes:{ type:"STRING" } }, required:["title"] } },
+  { name:"add_task", description:"Crée une nouvelle tâche dans la liste", parameters:{ type:"OBJECT", properties:{ title:{ type:"STRING", description:"Titre de la tâche" }, date:{ type:"STRING", description:"Date AAAA-MM-JJ (facultatif)" }, time:{ type:"STRING", description:"Heure HH:MM (facultatif)" }, minutes:{ type:"INTEGER", description:"Durée estimée en minutes (facultatif)" }, group:{ type:"STRING", description:"Nom du groupe existant (facultatif)" }, goal:{ type:"STRING", description:"Nom de l’objectif existant à lier (facultatif)" }, priority:{ type:"INTEGER", description:"0 normale, 1 haute, 2 urgente" }, notes:{ type:"STRING" } }, required:["title"] } },
   { name:"update_task", description:"Modifie une tâche existante", parameters:{ type:"OBJECT", properties:{ task:{ type:"STRING", description:"id ou titre (ou partie du titre) de la tâche" }, title:{ type:"STRING" }, date:{ type:"STRING" }, time:{ type:"STRING" }, minutes:{ type:"INTEGER" }, notes:{ type:"STRING" } }, required:["task"] } },
   { name:"complete_task", description:"Marque une tâche comme terminée", parameters:{ type:"OBJECT", properties:{ task:{ type:"STRING" } }, required:["task"] } },
   { name:"delete_task", description:"Supprime définitivement une tâche (annulable via le toast)", parameters:{ type:"OBJECT", properties:{ task:{ type:"STRING" } }, required:["task"] } },
   { name:"add_subtask", description:"Ajoute une sous-tâche à une tâche existante", parameters:{ type:"OBJECT", properties:{ task:{ type:"STRING" }, title:{ type:"STRING" } }, required:["task","title"] } },
   { name:"complete_subtask", description:"Coche une sous-tâche comme faite", parameters:{ type:"OBJECT", properties:{ task:{ type:"STRING" }, subtask:{ type:"STRING", description:"titre ou partie du titre de la sous-tâche" } }, required:["task","subtask"] } },
   { name:"add_habit", description:"Crée une habitude quotidienne ou hebdomadaire", parameters:{ type:"OBJECT", properties:{ name:{ type:"STRING" }, days:{ type:"ARRAY", items:{ type:"INTEGER" }, description:"jours 0=dimanche à 6=samedi ; vide = tous les jours" }, reminder_time:{ type:"STRING", description:"HH:MM (facultatif)" } }, required:["name"] } },
-  { name:"note_habit_today", description:"Marque une habitude comme faite aujourd hui", parameters:{ type:"OBJECT", properties:{ habit:{ type:"STRING" } }, required:["habit"] } },
+  { name:"note_habit_today", description:"Marque une habitude comme faite aujourd’hui", parameters:{ type:"OBJECT", properties:{ habit:{ type:"STRING" } }, required:["habit"] } },
   { name:"delete_habit", description:"Supprime une habitude (annulable via le toast)", parameters:{ type:"OBJECT", properties:{ habit:{ type:"STRING" } }, required:["habit"] } },
   { name:"add_goal", description:"Crée un objectif", parameters:{ type:"OBJECT", properties:{ name:{ type:"STRING" }, due:{ type:"STRING", description:"échéance AAAA-MM-JJ (facultatif)" } }, required:["name"] } },
   { name:"delete_goal", description:"Supprime un objectif sans supprimer ses tâches (annulable via le toast)", parameters:{ type:"OBJECT", properties:{ goal:{ type:"STRING" } }, required:["goal"] } },
@@ -2807,7 +2807,7 @@ function aiDateVal(d){
   if (d == null) return null;
   const s = String(d).toLowerCase().trim();
   if (!s) return null;
-  if (s === "aujourd hui" || s === "today") return today();
+  if (s === "aujourd’hui" || s === "today") return today();
   if (s === "demain" || s === "tomorrow") return addDays(today(), 1);
   if (s === "hier" || s === "yesterday") return addDays(today(), -1);
   return okDate(s) ? s : null;
@@ -2874,7 +2874,7 @@ function aiExec(name, a){
     if (name === "note_habit_today"){
       const h = aiFind("habits", a.habit, "name"); if (!h) return { ok:false, msg:"Habitude introuvable." };
       h.days[t] = true; save(); render();
-      return { ok:true, msg:"🔥 Noté : « " + h.name + " » faite aujourd hui (série : " + streakOf(h) + " j)" };
+      return { ok:true, msg:"🔥 Noté : « " + h.name + " » faite aujourd’hui (série : " + streakOf(h) + " j)" };
     }
     if (name === "delete_habit"){
       const h = aiFind("habits", a.habit, "name"); if (!h) return { ok:false, msg:"Habitude introuvable." };
@@ -2923,12 +2923,12 @@ function aiContextData(){
   return JSON.stringify({ aujourdhui:t, jour:DOW[dow(t)], heure:new Date().toTimeString().slice(0,5), taches:tasks, habitudes:habits, objectifs:goals, bilan_du_jour:rv });
 }
 function aiSystem(){
-  return "Tu es l assistant intégré de Ptask, une app de productivité personnelle (tâches, sous-tâches, habitudes, objectifs, bilans du soir). "
-    + "Tu réponds toujours en français, de façon concise, claire et encourageante, en tutoyant l utilisateur. "
-    + "Pour toute action concrète (créer, modifier, terminer, supprimer, noter, bilan), tu DOIS utiliser les fonctions fournies : ne promets jamais une action sans l appeler. "
-    + "Pour les questions (que dois-je faire, qu ai-je prévu...), réponds directement à partir des données ci-dessous sans appeler de fonction. "
-    + "Utilise de préférence les ids fournis. Dates AAAA-MM-JJ, heures HH:MM. Si la demande est ambiguë, choisis l interprétation la plus probable. "
-    + "Après un ou plusieurs appels de fonction, confirme brièvement ce qui a été fait.\n\nDONNÉES ACTUELLES DE L UTILISATEUR :\n" + aiContextData();
+  return "Tu es l’assistant intégré de Ptask, une app de productivité personnelle (tâches, sous-tâches, habitudes, objectifs, bilans du soir). "
+    + "Tu réponds toujours en français, de façon concise, claire et encourageante, en tutoyant l’utilisateur. "
+    + "Pour toute action concrète (créer, modifier, terminer, supprimer, noter, bilan), tu DOIS utiliser les fonctions fournies : ne promets jamais une action sans l’appeler. "
+    + "Pour les questions (que dois-je faire, qu’ai-je prévu...), réponds directement à partir des données ci-dessous sans appeler de fonction. "
+    + "Utilise de préférence les ids fournis. Dates AAAA-MM-JJ, heures HH:MM. Si la demande est ambiguë, choisis l’interprétation la plus probable. "
+    + "Après un ou plusieurs appels de fonction, confirme brièvement ce qui a été fait.\n\nDONNÉES ACTUELLES DE L’UTILISATEUR :\n" + aiContextData();
 }
 function aiContents(c){
   return c.messages.filter(m => !m.sys && !m.err).slice(-16)
@@ -2940,12 +2940,12 @@ async function aiCall(contents){
     body: JSON.stringify({ systemInstruction:{ parts:[{ text: aiSystem() }] }, contents, tools:[{ functionDeclarations: AI_DECL }], generationConfig:{ temperature:0.4 } }) });
   if (!res.ok){
     let d = ""; try { d = (await res.json()).error.message || ""; } catch(e){}
-    if (res.status === 429) throw new Error("Quota gratuit de Gemini atteint pour aujourd hui. Réessaie demain ou choisis un autre modèle dans Paramètres.");
+    if (res.status === 429) throw new Error("Quota gratuit de Gemini atteint pour aujourd’hui. Réessaie demain ou choisis un autre modèle dans Paramètres.");
     if (res.status === 400 && /api key/i.test(d)) throw new Error("Clé API refusée. Vérifie-la dans Paramètres > Assistant IA.");
     throw new Error("Erreur Gemini " + res.status + (d ? " : " + d.slice(0, 200) : ""));
   }
   const data = await res.json();
-  if (!data.candidates || !data.candidates.length) throw new Error("Gemini n a pas renvoyé de réponse (contenu peut-être filtré).");
+  if (!data.candidates || !data.candidates.length) throw new Error("Gemini n’a pas renvoyé de réponse (contenu peut-être filtré).");
   return (data.candidates[0].content && data.candidates[0].content.parts) || [];
 }
 async function aiSend(text){
@@ -2971,13 +2971,13 @@ async function aiSend(text){
       parts = await aiCall(contents);
       if (round === 2){
         const last = parts.filter(p => p.text).map(p => p.text).join("");
-        c.messages.push({ role:"ai", text: last || "C est fait ✅", ts:Date.now() });
+        c.messages.push({ role:"ai", text: last || "C’est fait ✅", ts:Date.now() });
       }
     }
     c.pending = false; save(); renderAI();
   } catch(err){
     c.pending = false;
-    c.messages.push({ role:"ai", text:"⚠️ " + (err && err.message ? err.message : "Impossible de joindre l assistant."), ts:Date.now(), err:true });
+    c.messages.push({ role:"ai", text:"⚠️ " + (err && err.message ? err.message : "Impossible de joindre l’assistant."), ts:Date.now(), err:true });
     save(); renderAI();
   }
 }
@@ -3042,7 +3042,7 @@ function renderAI(){
       + '<div style="font-weight:800;font-size:1.05rem">Ton assistant Ptask</div>'
       + '<p style="font-size:.86rem;color:var(--on-surface-variant);line-height:1.6;margin:10px 0 18px">'
       + '« Ajoute un cours de maths demain à 15h »<br>« Qu’ai-je à faire cette semaine ? »<br>« Marque ma course comme faite »<br>« Note une bonne journée »</p>'
-      + '<button class="btn btn-filled" data-action="ai-setup">Configurer l assistant (2 min)</button>'
+      + '<button class="btn btn-filled" data-action="ai-setup">Configurer l’assistant (2 min)</button>'
       + '<p style="font-size:.72rem;color:var(--on-surface-variant);margin-top:14px">Nécessite une clé Gemini gratuite et une connexion internet.</p></div>';
     return;
   }
@@ -3072,7 +3072,7 @@ const NEWS = [
   { v:"1.8", title:"Ton assistant Ptask", items:[
     [I.sparkle, "Un assistant en langage naturel", "Écris « Crée un rdv dentiste vendredi à 10h » : il crée, modifie, termine ou supprime tâches, sous-tâches, habitudes et objectifs, et remplit ton bilan du soir."],
     [I.check, "Conversations multiples", "Autant de conversations que tu veux, avec titres automatiques et suppression."],
-    [I.info, "Ta clé Gemini, ton contrôle", "Une clé gratuite à coller dans Paramètres > Assistant IA. Elle reste sur ton appareil ; l assistant a besoin du réseau."] ] },
+    [I.info, "Ta clé Gemini, ton contrôle", "Une clé gratuite à coller dans Paramètres > Assistant IA. Elle reste sur ton appareil ; l’assistant a besoin du réseau."] ] },
   { v:"1.7", title:"Ta semaine, en clair", items:[
     [I.stats, "Ta semaine vs la précédente", "Dans le Bilan : tâches finies, habitudes, humeur et concentration comparés à la semaine passée, avec une synthèse en une phrase."],
     [I.fire, "Ta meilleure série", "Ta série d'habitudes la plus solide est mise en avant, avec ton record des deux dernières semaines."],
