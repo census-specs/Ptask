@@ -682,6 +682,52 @@
   .sn-rows{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;} .sn-row{display:flex; align-items:center; gap:8px; padding:10px 12px; border:1px solid var(--outline-variant); border-radius:14px; font-size:.9rem;} .sn-row span{flex:1; min-width:0; overflow-wrap:anywhere;} .sn-row small{color:var(--on-surface-variant); white-space:nowrap;} .sn-row button{width:28px; height:28px; border-radius:50%; color:var(--on-surface-variant); font-size:1rem;}
   .sn-add{display:flex; gap:8px;} .sn-add input[type=text]{flex:1; min-width:0;} .sn-add input[type=number]{width:74px; flex:none;} .sn-add .btn-mini{height:48px; flex:none;}
   .stepper{display:flex; align-items:center; gap:14px;} .stepper button{width:40px; height:40px; border-radius:50%; background:var(--secondary-container); color:var(--on-secondary-container); font-size:1.3rem; font-weight:700;} .stepper b{min-width:34px; text-align:center; font-size:1.3rem;}
+
+  /* ============ v1.9 : PC & mode paysage ============ */
+  @media (min-width:700px){
+    #phone{max-width:720px;}
+    nav{max-width:720px;}
+    .fab{right:calc(50% - 360px + 24px);}
+    main{padding-left:28px; padding-right:28px;}
+    .topbar{padding-left:28px; padding-right:28px;}
+    .chips{padding-left:28px; padding-right:28px;}
+    .searchbar{margin-left:28px; margin-right:28px;}
+    .sheet{max-width:560px;}
+    /* L'assistant devient une fenêtre centrée, façon application de bureau */
+    #aiScreen{left:50%; right:auto; bottom:auto; top:50%; transform:none; translate:-50% -50%; width:min(720px, calc(100vw - 64px)); max-width:none; height:min(86dvh, 780px); border-radius:28px; opacity:0; transition:translate .3s cubic-bezier(.2,.8,.2,1), opacity .25s, visibility .3s; box-shadow:0 24px 80px rgba(0,0,0,.28);}
+    #aiScreen.open{opacity:1;}
+    #aiScreen .handle{display:none;}
+  }
+  @media (min-width:700px) and (max-height:540px){
+    #aiScreen{height:min(94dvh, 780px);}
+    .sheet{max-height:94dvh;}
+  }
+  @media (min-width:900px){
+    body{background:var(--surface-container-high);}
+    #phone{box-shadow:0 0 0 1px var(--outline-variant), 0 24px 80px rgba(0,0,0,.16);}
+    /* Habitudes, objectifs et bilan en deux colonnes */
+    #view[data-v="habits"], #view[data-v="goals"], #view[data-v="stats"]{display:grid; grid-template-columns:1fr 1fr; gap:4px 18px; align-items:start;}
+    #view[data-v="habits"] > .habit, #view[data-v="goals"] > .goal, #view[data-v="stats"] > .card{margin-top:0 !important; margin-bottom:0;}
+    #view[data-v="habits"] > :not(.habit):not(.section-title),
+    #view[data-v="goals"] > :not(.goal):not(.section-title),
+    #view[data-v="stats"] > .progress-card,
+    #view[data-v="stats"] > .stat-grid,
+    #view[data-v="stats"] > button{grid-column:1/-1;}
+    #view[data-v="stats"] > button{margin-top:0 !important; justify-self:start;}
+    #view[data-v="stats"] > .lockcard{margin-top:0 !important;}
+    .stat-grid{grid-template-columns:repeat(4,1fr);}
+  }
+  /* Écran peu haut (paysage mobile) : on comprime les barres */
+  @media (max-height:540px){
+    :root{--nav-h:58px;}
+    .ios{--nav-h:74px;}
+    .topbar{padding-top:calc(8px + env(safe-area-inset-top)); padding-bottom:6px;}
+
+    nav{padding-top:4px; padding-bottom:calc(6px + env(safe-area-inset-bottom));}
+    .ios nav{bottom:calc(6px + env(safe-area-inset-bottom)); padding:4px;}
+    main{padding-bottom:calc(var(--nav-h) + 70px + env(safe-area-inset-bottom));}
+    .fab{bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom)); height:46px; border-radius:16px;}
+  }
 </style>
 </head>
 <body>
@@ -1551,6 +1597,7 @@ function renderStats(){
   </div>
   ${weekCard}
   <button class="btn btn-tonal btn-sm" style="margin-top:12px" data-action="plan-week">${I.cal} Préparer ma semaine</button>
+
   ${ritualOpen() ? `<button class="btn btn-tonal btn-sm" style="margin-top:8px" data-action="ritual">${I.wand} Rituel du dimanche</button>` : lockCardHTML("ritual")}
   <div class="card ${fa(3)}" style="margin-top:16px">
     <div style="font-weight:800;font-size:1rem">Concentration</div>
@@ -1610,6 +1657,7 @@ function renderCalendar(){
 
 function render(){
   applyPalette(); renderChrome();
+  $("#view").dataset.v = S.view;
   if (S.view === "tasks") renderTasks();
   else if (S.view === "calendar") renderCalendar();
   else if (S.view === "habits") renderHabits();
@@ -2450,6 +2498,7 @@ function openPlace(id){
     <p class="rt-lead" style="margin-top:-6px"><b>${esc(x.title)}</b> · ${fmtDur(d)}${x.dur ? "" : " (durée estimée par défaut)"}</p>
     <div class="field"><label>CRÉNEAUX LIBRES</label><div class="gchips">${sugg.length ? sugg.map(s => `<button class="gchip" data-pl="pick" data-id="${hhmm(s)}">${hhmm(s)}</button>`).join("") : `<span class="hint warn">Aucun créneau libre dans tes heures de travail</span>`}</div></div>
     <div class="field"><label>OU CHOISIS L'HEURE</label><input type="time" id="pl-time" value="${val}"></div>
+
     <button class="btn btn-filled" data-pl="ok">Placer ${isTodayDs(ds) ? "aujourd'hui" : "le " + fmtDate(ds).toLowerCase()}</button>`);
   sheet.onclick = e => {
     const el = e.target.closest("[data-pl]"); if (!el) return;
@@ -3100,7 +3149,7 @@ function openAI(){
 function closeAI(){
   const sc = $("#aiScreen"); if (!sc) return;
   const n = $("#ai-in"); if (n) try { n.blur(); } catch(e){}
-  sc.classList.remove("open"); sc.style.top = ""; sc.style.bottom = ""; sc.style.height = "";
+  sc.classList.remove("open"); sc.style.top = ""; sc.style.bottom = ""; sc.style.height = ""; sc.style.translate = "";
   const scrim = $("#aiScrim"); if (scrim) scrim.classList.remove("open");
 }
 /* La feuille de l assistant suit le clavier virtuel, façon messagerie */
@@ -3108,16 +3157,24 @@ if (typeof window !== "undefined" && window.visualViewport){
   const __vv = window.visualViewport;
   const __aiUpd = () => {
     const sc = $("#aiScreen"); if (!sc || !sc.classList.contains("open")) return;
+    const wide = window.matchMedia && window.matchMedia("(min-width:700px)").matches;
     const lift = Math.max(0, window.innerHeight - __vv.height - __vv.offsetTop);
-    if (lift > 0){ sc.style.top = __vv.offsetTop + "px"; sc.style.bottom = "auto"; sc.style.height = __vv.height + "px"; }
-    else { sc.style.top = ""; sc.style.bottom = ""; sc.style.height = ""; }
+    if (lift > 0){
+      sc.style.top = __vv.offsetTop + "px"; sc.style.bottom = "auto"; sc.style.height = __vv.height + "px";
+      if (wide) sc.style.translate = "-50% 0"; /* fenêtre centrée : on annule le décalage vertical */
+    }
+    else { sc.style.top = ""; sc.style.bottom = ""; sc.style.height = ""; sc.style.translate = ""; }
   };
   __vv.addEventListener("resize", __aiUpd); __vv.addEventListener("scroll", __aiUpd);
 }
 
 /* ================= Version, nouveautés, à propos ================= */
-const APP_VERSION = "1.8";
+const APP_VERSION = "1.9";
 const NEWS = [
+  { v:"1.9", title:"Ptask sur grand écran", items:[
+    [I.stats, "Un vrai confort sur PC", "L'app s'élargit, les habitudes, les objectifs et le bilan se mettent en deux colonnes, et l'assistant devient une fenêtre centrée qui suit le clavier."],
+    [I.cal, "Le mode paysage sur mobile", "Barres du haut et du bas comprimées, feuilles plus hautes : tout reste utilisable même quand l'écran est peu haut."],
+    [I.check, "Rien ne change en portrait", "Sur ton téléphone à la verticale, Ptask reste exactement comme tu la connais."] ] },
   { v:"1.8", title:"Ton assistant Ptask", items:[
     [I.sparkle, "Un assistant en langage naturel", "Écris « Crée un rdv dentiste vendredi à 10h » : il crée, modifie, termine ou supprime tâches, sous-tâches, habitudes et objectifs, et remplit ton bilan du soir."],
     [I.check, "Conversations multiples", "Autant de conversations que tu veux, avec titres automatiques et suppression."],
@@ -3315,6 +3372,7 @@ function sgDetailHTML(g){
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><span class="dot" style="width:14px;height:14px;border-radius:50%;background:${g.color};flex-shrink:0"></span>
       <h2 style="margin:0;flex:1;min-width:0;overflow-wrap:anywhere">${esc(g.name)}</h2>${adm ? `<span class="sg-badge">ADMIN</span>` : ""}</div>
     ${g.description ? `<p class="rt-lead" style="margin:6px 0 8px;white-space:pre-line">${esc(g.description)}</p>` : ""}
+
     <div class="goal-meta" style="margin-bottom:8px">${g.due ? `<span>${dueLabel(g.due)}</span>` : ""}<span>${s.v}/${s.n} validée${s.v > 1 ? "s" : ""}</span></div>
     <div class="gtrack"><div style="width:${s.pct}%; background:${g.color}"></div></div>
     ${done ? `<div class="sg-done"><div class="em">🎉</div><b>Objectif réalisé !</b>Bravo à toute l'équipe. Partage la page de félicitations.
@@ -4215,6 +4273,7 @@ function quickAdd(){
 document.addEventListener("focusout", e => { if (e.target && e.target.classList && e.target.classList.contains("sub-edit")) commitSubEdit(e.target); });
 document.addEventListener("click", e => {
   if (!e.target.closest(".sub-edit")) commitActiveSubEdit();
+
   const el = e.target.closest("[data-action]");
   if (!el) return;
   const a = el.dataset.action, id = el.dataset.id;
@@ -4449,3 +4508,4 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden){ day
 </script>
 </body>
 </html>
+
