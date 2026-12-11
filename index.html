@@ -705,17 +705,21 @@
   @media (min-width:900px){
     body{background:var(--surface-container-high);}
     #phone{box-shadow:0 0 0 1px var(--outline-variant), 0 24px 80px rgba(0,0,0,.16);}
-    /* Habitudes, objectifs et bilan en deux colonnes */
-    #view[data-v="habits"], #view[data-v="goals"], #view[data-v="stats"]{display:grid; grid-template-columns:1fr 1fr; gap:4px 18px; align-items:start;}
+    /* Habitudes, objectifs et bilan en deux colonnes, bien aérées */
+    #view[data-v="habits"], #view[data-v="goals"], #view[data-v="stats"]{display:grid; grid-template-columns:1fr 1fr; gap:16px 18px;}
     #view[data-v="habits"] > .habit, #view[data-v="goals"] > .goal, #view[data-v="stats"] > .card{margin-top:0 !important; margin-bottom:0;}
     #view[data-v="habits"] > :not(.habit):not(.section-title),
     #view[data-v="goals"] > :not(.goal):not(.section-title),
     #view[data-v="stats"] > .progress-card,
     #view[data-v="stats"] > .stat-grid,
-    #view[data-v="stats"] > button{grid-column:1/-1;}
-    #view[data-v="stats"] > button{margin-top:0 !important; justify-self:start;}
+    #view[data-v="stats"] > .card.wide{grid-column:1/-1;}
+    #view[data-v="stats"] > button{margin-top:0 !important; justify-self:start; align-self:center;}
     #view[data-v="stats"] > .lockcard{margin-top:0 !important;}
-    .stat-grid{grid-template-columns:repeat(4,1fr);}
+    #view[data-v="stats"] > .stat-grid{grid-template-columns:repeat(4,1fr);}
+    .card .stat-grid{grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));}
+    /* Agenda : calendrier compact et centré */
+
+    #view[data-v="calendar"] > .card:first-child{max-width:600px; margin:0 auto 16px;}
   }
   /* Écran peu haut (paysage mobile) : on comprime les barres */
   @media (max-height:540px){
@@ -759,7 +763,12 @@
     .fab{right:36px; bottom:32px;}
     .sheet{max-width:620px;}
     #aiScreen{width:min(880px, calc(100vw - 248px - 96px)); height:min(86dvh, 860px);}
-    #view[data-v="habits"], #view[data-v="goals"], #view[data-v="stats"]{grid-template-columns:repeat(auto-fill, minmax(330px, 1fr));}
+    #view[data-v="habits"], #view[data-v="goals"], #view[data-v="stats"]{grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:16px 20px;}
+    /* Agenda : calendrier compact à gauche, journée détaillée à droite */
+    #view[data-v="calendar"]{display:grid; grid-template-columns:minmax(400px, 540px) 1fr; gap:14px 28px; align-items:start;}
+    #view[data-v="calendar"] > .card:first-child{grid-row:1 / span 60; max-width:none; margin:0; position:sticky; top:86px;}
+    /* Habitudes : la semaine reste groupée sous le titre, mêmes largeurs de pastilles */
+    #view[data-v="habits"] .habit .week{max-width:300px; margin-left:auto; margin-right:auto;}
   }
 </style>
 </head>
@@ -1598,6 +1607,7 @@ function renderStats(){
   const arw = (d, suf) => {
     if (d == null) return "";
     const s = suf || "%";
+
     if (d > 0) return ' <span style="color:var(--primary);font-weight:700">▲ +' + d + s + '</span>';
     if (d < 0) return ' <span style="color:var(--on-surface-variant)">▼ ' + d + s + '</span>';
     return ' <span style="color:var(--on-surface-variant)">=</span>';
@@ -1611,7 +1621,7 @@ function renderStats(){
 
   else if (dTasks < 0) synth = "Tu as terminé " + doneWeek + " tâches cette semaine, soit " + dTasks + "% par rapport à la semaine passée. Le rythme repart dès demain.";
   else synth = "Tu as terminé " + doneWeek + " tâches, autant que la semaine passée. La régularité, c'est la clé.";
-  const weekCard = '<div class="card ' + fa(2) + '" style="margin-top:16px">'
+  const weekCard = '<div class="card wide ' + fa(2) + '" style="margin-top:16px">'
     + '<div style="font-weight:800;font-size:1rem">Ta semaine vs la précédente</div>'
     + '<div style="font-size:.86rem;color:var(--on-surface-variant);margin-top:6px;line-height:1.55">' + synth + '</div>'
     + '<div class="stat-grid" style="margin-top:12px">'
@@ -2498,6 +2508,7 @@ function dayHTML(){
     const sub = x.time + (x.dur ? " · " + fmtDur(x.dur) : "");
     return `<div class="tl-ev p${x.priority} ${x.focusDate === ds ? "star" : ""} ${x.done ? "done" : ""}" data-action="tl-open" data-id="${x.id}"
       style="top:${top.toFixed(1)}px; height:${h.toFixed(1)}px; left:calc(${(i.lane * w).toFixed(2)}% + 3px); width:calc(${w.toFixed(2)}% - 6px)">
+
       <div class="tx">${esc(x.title)}<small>${sub}</small></div>
       <button class="tl-ck" data-action="toggle-task" data-id="${x.id}" aria-label="Terminer">${I.check}</button></div>`;
   }).join("");
@@ -3215,8 +3226,12 @@ if (typeof window !== "undefined" && window.visualViewport){
 }
 
 /* ================= Version, nouveautés, à propos ================= */
-const APP_VERSION = "1.10";
+const APP_VERSION = "1.11";
 const NEWS = [
+  { v:"1.11", title:"Bilan, agenda, habitudes : design revu", items:[
+    [I.stats, "Un Bilan bien structuré", "Sur PC, chaque bloc a sa place : deux cartes par ligne, la comparaison de semaine en pleine largeur, plus aucun bloc écrasé ni décalé."],
+    [I.cal, "Un agenda compact sur PC", "Le calendrier reste petit et lisible à gauche, et les tâches du jour sélectionné s'affichent à droite, comme dans une vraie app d'agenda."],
+    [I.repeat, "Habitudes et objectifs alignés", "Cartes espacées régulièrement, hauteurs alignées par rangée, pastilles de la semaine bien groupées."] ] },
   { v:"1.10", title:"Ptask pleine largeur sur PC", items:[
     [I.tasks, "Une barre latérale sur PC", "Sur grand écran, les onglets du bas deviennent une barre latérale : Tâches, Agenda, Habitudes, Objectifs, Bilan, avec l'Assistant et les Paramètres toujours à portée."],
     [I.stats, "Le contenu prend tout l'écran", "Les cartes s'étalent sur deux ou trois colonnes selon la largeur de ta fenêtre — plus besoin de scroller pour tout voir."],
@@ -3366,6 +3381,7 @@ function sharedBanner(){
   return `<div class="banner eve ${fa(1)}"><div class="bt">${I.user}<span>${txt}</span></div><div class="ba"><button class="btn-mini" data-action="nav" data-id="goals"><span>Ouvrir</span></button></div></div>`;
 }
 function sharedBlockHTML(){
+
   if (!SBUSER) return `<div class="sg-hint ${fa(0)}">${I.user}<div><b>Objectifs partagés</b>Crée un objectif à plusieurs, attribue les tâches et partage un lien ou un QR code. Il suffit d'un compte Ptask.<br><button class="btn-mini" style="margin-top:10px" data-action="sg-login">Se connecter</button></div></div>`;
   const cards = SH.list.map((g, i) => {
     const s = sgStats(g), adm = g.role === "admin", mine = g.tasks.filter(t => t.assignee_id === SBUSER.id && t.status === "todo").length;
@@ -4266,6 +4282,7 @@ function setOb(i){
   $("#obSkip").style.visibility = obIdx === OB_SLIDES.length - 1 ? "hidden" : "visible";
 }
 function closeOnboarding(){ $("#onboard").classList.remove("open"); S.onboarded = true; save(); }
+
 (function(){
   const ob = $("#onboard"), track = $("#obTrack");
   let sx = 0, dx = 0, drag = false;
@@ -4560,5 +4577,6 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden){ day
 </script>
 </body>
 </html>
+
 
 
