@@ -770,6 +770,83 @@
     /* Habitudes : la semaine reste groupée sous le titre, mêmes largeurs de pastilles */
     #view[data-v="habits"] .habit .week{max-width:300px; margin-left:auto; margin-right:auto;}
   }
+  /* ============ v1.12 : écrans animés plein écran ============ */
+  .story{position:fixed; inset:0; z-index:58; overflow:hidden; color:#fff; opacity:0; transition:opacity .35s ease, transform .4s cubic-bezier(.2,.8,.2,1); transform:scale(1.04);
+    --on-surface:#fff; --on-surface-variant:rgba(255,255,255,.8); --surface-container:rgba(255,255,255,.14); --surface-container-low:rgba(255,255,255,.1); --surface-container-high:rgba(255,255,255,.2); --surface-container-highest:rgba(255,255,255,.26);
+    --outline-variant:rgba(255,255,255,.3); --outline:rgba(255,255,255,.5); --primary:#fff; --on-primary:#2b2150; --secondary-container:rgba(255,255,255,.28); --on-secondary-container:#fff; --surface:rgba(0,0,0,0);
+    --stbg:linear-gradient(160deg,#ff9a5a 0%,#ff6f91 45%,#7a5af8 100%); background:var(--stbg);}
+  .story.in{opacity:1; transform:none;} .story.out{opacity:0; transform:scale(.96); transition-duration:.4s;}
+  .story.k-eve{--stbg:linear-gradient(170deg,#161246 0%,#2a1d6b 52%,#512c82 100%);}
+  .story.k-week{--stbg:linear-gradient(160deg,#0f9d8a 0%,#2f8a5b 52%,#1b5f7a 100%);}
+  [data-theme="dark"] .story.k-day{--stbg:linear-gradient(160deg,#b8501c 0%,#9b3263 45%,#3a2a8e 100%);}
+  [data-theme="dark"] .story.k-eve{--stbg:linear-gradient(170deg,#0b0929 0%,#190f48 52%,#32195a 100%);}
+  [data-theme="dark"] .story.k-week{--stbg:linear-gradient(160deg,#0a6a5c 0%,#1d5c3d 52%,#103e52 100%);}
+  .story .st-deco{position:absolute; inset:0; pointer-events:none; z-index:5; overflow:hidden;}
+  .story .blob{position:absolute; border-radius:50%; filter:blur(48px); opacity:.5; mix-blend-mode:soft-light; animation:stFloat 14s ease-in-out infinite;}
+  .story .b1{width:300px; height:300px; left:-90px; top:-60px; background:#fff;} .story .b2{width:260px; height:260px; right:-80px; top:38%; background:#ffd27a; animation-delay:-5s;} .story .b3{width:340px; height:340px; left:20%; bottom:-140px; background:#9fd6ff; animation-delay:-9s;}
+  @keyframes stFloat{50%{transform:translate(30px,-26px) scale(1.12)}}
+  .story .star{position:absolute; width:var(--s); height:var(--s); border-radius:50%; background:#fff; opacity:.2; animation:stTw 3.6s ease-in-out infinite; animation-delay:var(--d);} @keyframes stTw{50%{opacity:.95; transform:scale(1.7)}}
+  .st-top{position:absolute; top:0; left:0; right:0; z-index:12; display:flex; align-items:center; gap:12px; padding:calc(14px + env(safe-area-inset-top)) 18px 0; max-width:520px; margin:0 auto;}
+  .st-bar{flex:1; display:flex; gap:5px;} .st-bar i{flex:1; height:4px; border-radius:3px; background:rgba(255,255,255,.28); position:relative; overflow:hidden;}
+  .st-bar i::after{content:""; position:absolute; inset:0; background:#fff; transform:scaleX(0); transform-origin:left; transition:transform .6s cubic-bezier(.2,.8,.2,1);} .st-bar i.on::after,.st-bar i.done::after{transform:scaleX(1);} .st-bar i.on::after{opacity:.9;}
+  .st-x{width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; font-size:1rem; margin-left:auto; flex-shrink:0; backdrop-filter:blur(8px);}
+  .st-stage{position:absolute; inset:0; z-index:6;}
+  .st-page{position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; padding:calc(76px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom)); display:flex; justify-content:center; will-change:transform,opacity;}
+  .st-wrap{width:100%; max-width:460px; margin:auto 0; display:flex; flex-direction:column;}
+  .story h1,.story h2{color:#fff; margin:0;} .st-h{font-size:2rem; font-weight:800; line-height:1.15; letter-spacing:-.5px; margin:4px 0 8px !important;} .story h2{font-size:1.5rem; font-weight:800; margin-bottom:6px;}
+  .st-kick{font-size:.8rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; opacity:.85;} .st-sub,.story .rt-lead{font-size:.98rem; line-height:1.5; opacity:.9; margin:0 0 16px; color:#fff;}
+  .st-hero{font-size:5rem; line-height:1; margin:6px 0 10px; text-align:center; animation:stBob 3.4s ease-in-out infinite; filter:drop-shadow(0 8px 24px rgba(0,0,0,.25));} @keyframes stBob{50%{transform:translateY(-10px) scale(1.04)}}
+  .st-card,.story .stat-box,.story .rt-row,.story .pick-row,.story .prompt{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-radius:20px; color:#fff;}
+  .st-card{padding:14px 16px;} .story .stat-box .n{color:#fff;} .story .stat-box .l{color:rgba(255,255,255,.8);}
+  .st-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:6px 0 18px;} .st-stat{background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.22); border-radius:18px; padding:12px 6px; text-align:center; backdrop-filter:blur(12px);}
+  .st-stat b{display:block; font-size:1.5rem; font-weight:800; line-height:1.1;} .st-stat small{font-size:.7rem; font-weight:700; opacity:.85;}
+  .st-lbl{font-size:.74rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; opacity:.8; margin:4px 2px 8px;}
+  .st-task{display:flex; align-items:center; gap:12px; padding:12px 14px; margin-bottom:9px; border-radius:18px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.24); box-shadow:inset 5px 0 0 var(--pc,rgba(255,255,255,.55)); backdrop-filter:blur(12px); animation:stTask .6s cubic-bezier(.2,1.2,.3,1) both; animation-delay:calc(.8s + var(--j) * .2s);}
+  .st-task[data-p="1"]{--pc:#ffd27a;} .st-task[data-p="2"]{--pc:#ff8a80;} .st-task.pop{animation:stPop .55s cubic-bezier(.2,1.4,.3,1) both; animation-delay:0s;}
+  @keyframes stTask{from{opacity:0; transform:translateX(-46px) scale(.94)}to{opacity:1; transform:none}} @keyframes stPop{from{opacity:0; transform:scale(.6)}to{opacity:1; transform:none}}
+  .st-task .tt{flex:1; min-width:0;} .st-task b{display:block; font-size:.98rem; overflow-wrap:anywhere;} .st-task small{font-size:.76rem; opacity:.82;} .st-task .sx{color:#ffd27a;}
+  .st-ck{width:30px; height:30px; border-radius:50%; border:2px solid rgba(255,255,255,.85); display:grid; place-items:center; flex-shrink:0; color:transparent; transition:all .25s;} .st-ck svg{width:16px; height:16px;}
+  .st-task.done{opacity:.6;} .st-task.done b{text-decoration:line-through;} .st-task.done .st-ck{background:#fff; color:#2b2150; transform:scale(1.08);}
+  .st-chips{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 14px;} .st-chip{display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:20px; background:rgba(255,255,255,.16); font-size:.78rem; font-weight:700;} .st-chip svg{width:14px; height:14px;}
+  .st-add{display:flex; gap:8px; margin:6px 0 14px;} .st-add input,.story input[type=text],.story textarea{flex:1; min-width:0; height:50px; border-radius:25px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.16); color:#fff; padding:0 18px; font-size:.95rem; backdrop-filter:blur(10px);}
+  .story textarea{height:auto; min-height:96px; border-radius:20px; padding:14px 16px; width:100%; resize:none;}
+  .story ::placeholder{color:rgba(255,255,255,.65);} .st-add button{width:50px; height:50px; border-radius:50%; background:#fff; color:#2b2150; font-size:1.5rem; font-weight:700; flex-shrink:0;}
+  .st-btn svg,.story .btn svg{width:20px; height:20px; flex-shrink:0;}
+  .st-btn,.story .btn{height:56px; border-radius:28px; font-weight:800; font-size:1.02rem; display:flex; align-items:center; justify-content:center; gap:10px; width:100%; margin-top:8px;}
+  .st-btn,.story .btn-filled{background:#fff; color:#2b2150; box-shadow:0 10px 28px rgba(0,0,0,.22);} .st-btn.ghost,.story .btn-tonal{background:rgba(255,255,255,.18); color:#fff; box-shadow:none;}
+  .story .btn-text{color:#fff;} .story .btn-mini{background:#fff; color:#2b2150;} .story .btn-mini.tonal{background:rgba(255,255,255,.22); color:#fff;} .story .btn-mini span{color:inherit;}
+  .st-foot{display:flex; gap:10px; margin-top:20px;} .st-foot .st-btn{margin:0; flex:1;} .st-foot .st-btn:first-child:not(:last-child){flex:.6;} .story .rt-nav{display:flex; gap:10px; margin-top:20px;} .story .rt-nav .btn{margin:0; flex:1;}
+  .story .field label,.story label{color:rgba(255,255,255,.85);} .story .pick-row.on{background:rgba(255,255,255,.3); border-color:#fff;} .story .scheck{border-color:rgba(255,255,255,.8);} .story .link-btn{color:#fff;}
+  .story .lpill{background:rgba(255,255,255,.2); color:#fff;}
+  .st-ring{position:relative; width:min(60vw,230px); aspect-ratio:1; margin:6px auto 18px;} .st-ring svg{width:100%; height:100%; transform:rotate(-90deg); overflow:visible;}
+  .st-ring circle{fill:none; stroke-width:9; stroke-linecap:round;} .st-ring .bg{stroke:rgba(255,255,255,.2);} .st-ring .fg{stroke:#fff; filter:drop-shadow(0 0 8px rgba(255,255,255,.6)); animation:stRing 1.4s cubic-bezier(.2,.8,.2,1) .5s both;} @keyframes stRing{from{stroke-dashoffset:var(--c)}}
+  .st-ring .mid{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;} .st-ring .mid b{font-size:3rem; font-weight:800; line-height:1; letter-spacing:-1px;} .st-ring .mid small{font-size:.76rem; font-weight:700; opacity:.85; margin-top:2px;}
+  .st-li{display:flex; gap:10px; align-items:center; padding:8px 4px; font-size:.92rem; border-bottom:1px solid rgba(255,255,255,.14);} .st-li i{font-style:normal; width:22px; height:22px; border-radius:50%; background:#fff; color:#2b2150; display:grid; place-items:center; font-size:.7rem; font-weight:800; flex-shrink:0;}
+  .st-hgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:6px 0 16px;} .st-hb{display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; font-size:.74rem; font-weight:700; animation:stPop .6s cubic-bezier(.2,1.4,.3,1) both; animation-delay:calc(.5s + var(--j) * .09s);}
+  .st-hb .bb{width:64px; height:64px; border-radius:50%; display:grid; place-items:center; border:2px dashed rgba(255,255,255,.5); background:rgba(255,255,255,.08); position:relative;} .st-hb .bb svg{width:28px; height:28px; opacity:.7;}
+  .st-hb.on .bb{border:2px solid #fff; background:#fff; color:var(--c); box-shadow:0 0 0 6px rgba(255,255,255,.18), 0 8px 20px rgba(0,0,0,.2);} .st-hb.on .bb svg{opacity:1;} .st-hb em{font-style:normal; opacity:.9; font-size:.7rem;}
+  .st-track{height:10px; border-radius:6px; background:rgba(255,255,255,.2); overflow:hidden; margin:4px 0 8px;} .st-track i{display:block; height:100%; border-radius:6px; background:#fff; width:var(--w); animation:stW 1.2s cubic-bezier(.2,.8,.2,1) .6s both;} @keyframes stW{from{width:0}}
+  .st-chart{display:flex; align-items:flex-end; gap:10px; height:170px; margin:10px 0 8px; padding:0 4px;} .st-col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:6px; font-size:.74rem; font-weight:700;}
+  .st-col .cb{width:100%; flex:1; display:flex; align-items:flex-end;} .st-col .cb i{display:block; width:100%; min-height:6px; height:var(--h); border-radius:10px 10px 4px 4px; background:rgba(255,255,255,.4); transform-origin:bottom; animation:stGrow .9s cubic-bezier(.2,1,.3,1) both; animation-delay:calc(.45s + var(--j) * .08s);} .st-col.today .cb i{background:#fff; box-shadow:0 0 18px rgba(255,255,255,.7);} .st-col.today span{font-weight:900;}
+  .st-col em{font-style:normal; opacity:.9;} @keyframes stGrow{from{transform:scaleY(0)}}
+  .st-emo{display:flex; justify-content:space-between; gap:6px; margin:6px 0 4px;} .st-emo button{flex:1; aspect-ratio:1; max-width:68px; border-radius:50%; font-size:2rem; background:rgba(255,255,255,.14); border:2px solid transparent; transition:transform .25s cubic-bezier(.2,1.6,.3,1), background .2s; filter:grayscale(.55); opacity:.8; animation:stPop .6s cubic-bezier(.2,1.4,.3,1) both; animation-delay:calc(.45s + var(--j) * .08s);}
+  .st-emo button.on{background:rgba(255,255,255,.34); border-color:#fff; transform:scale(1.22); filter:none; opacity:1;} .st-emo-l{text-align:center; font-weight:800; min-height:1.4em; margin:12px 0 14px; font-size:1.05rem;}
+  .st-msg{text-align:center; font-size:1rem; line-height:1.5; margin:4px 0 14px; opacity:.95;}
+  .stg{opacity:0; animation:stUp .65s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 80ms + var(--sd, 220ms));} @keyframes stUp{from{opacity:0; transform:translateY(26px)}to{opacity:1; transform:none}}
+  .st-page.still .stg,.st-page.still .st-task,.st-page.still .st-hb,.st-page.still .st-emo button,.st-page.still .st-col .cb i,.st-page.still .st-track i,.st-page.still .st-ring .fg{animation:none !important; opacity:1;}
+  .st-page.i-reveal{--sd:520ms; background:var(--stbg); animation:stReveal .8s cubic-bezier(.65,0,.25,1) both; z-index:2;} @keyframes stReveal{from{clip-path:circle(0 at var(--ox) var(--oy))}to{clip-path:circle(150% at var(--ox) var(--oy))}}
+  .st-page.o-reveal{animation:stDimOut .8s ease both;} @keyframes stDimOut{to{transform:scale(.94); opacity:.4}}
+  .st-page.i-slide{--sd:340ms; animation:stSlideIn .6s cubic-bezier(.2,.8,.2,1) both;} .st-page.o-slide{animation:stSlideOut .5s cubic-bezier(.5,0,.8,.4) both; pointer-events:none;}
+  @keyframes stSlideIn{from{transform:translateX(64px); opacity:0}to{transform:none; opacity:1}} @keyframes stSlideOut{to{transform:translateX(-64px); opacity:0}}
+  .st-page.i-rise{--sd:380ms; animation:stRiseIn .7s cubic-bezier(.2,.9,.2,1) both;} .st-page.o-rise{animation:stRiseOut .5s ease both; pointer-events:none;}
+  @keyframes stRiseIn{from{transform:translateY(90px) scale(.96); opacity:0}to{transform:none; opacity:1}} @keyframes stRiseOut{to{transform:translateY(-50px) scale(.97); opacity:0}}
+  .st-page.i-zoom{--sd:380ms; animation:stZoomIn .7s cubic-bezier(.2,.9,.2,1) both;} .st-page.o-zoom{animation:stZoomOut .5s ease both; pointer-events:none;}
+  @keyframes stZoomIn{from{transform:scale(1.18); opacity:0; filter:blur(6px)}to{transform:none; opacity:1; filter:none}} @keyframes stZoomOut{to{transform:scale(.88); opacity:0; filter:blur(4px)}}
+  .st-page.i-back{--sd:300ms; animation:stBackIn .55s cubic-bezier(.2,.8,.2,1) both;} .st-page.o-back{animation:stBackOut .45s ease both; pointer-events:none;}
+  @keyframes stBackIn{from{transform:translateX(-64px); opacity:0}to{transform:none; opacity:1}} @keyframes stBackOut{to{transform:translateX(64px); opacity:0}}
+  .st-page.i-fade{animation:stFade .5s ease both;} @keyframes stFade{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){ .story *,.story{animation-duration:.01s !important; animation-delay:0s !important; transition-duration:.01s !important;} .story .blob,.story .star{animation:none;} }
+  .tb-day{color:var(--primary);} .mj-pill{display:inline-flex; align-items:center; gap:7px; height:34px; padding:0 14px; border-radius:17px; background:linear-gradient(135deg,#ff9a5a,#ff6f91 55%,#7a5af8); color:#fff; font-weight:800; font-size:.8rem; box-shadow:0 4px 12px rgba(255,111,145,.35);} .mj-pill svg{width:16px; height:16px;}
 </style>
 </head>
 <body>
@@ -788,6 +865,7 @@
       <button class="icon-btn" data-action="toggle-search" id="searchBtn" aria-label="Rechercher">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       </button>
+      <button class="icon-btn tb-day" data-action="my-day" aria-label="Ma journée"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
       <button class="icon-btn" data-action="open-ai" aria-label="Assistant IA">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2.5l2.1 5.6 5.6 2.1-5.6 2.1L12 17.9l-2.1-5.6-5.6-2.1 5.6-2.1z"/><path d="M18.6 14.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></svg>
       </button>
@@ -845,6 +923,7 @@ if (IOS_APP) document.documentElement.classList.add("ios");
 
 /* ================= Helpers ================= */
 const $ = s => document.querySelector(s);
+const EMO_MOOD = { "😣":1, "😕":1, "😐":2, "🙂":3, "🤩":3 };
 const uid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 4);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad = n => String(n).padStart(2, "0");
@@ -1039,7 +1118,7 @@ function cleanState(o){
   });
   if (o.reviews && typeof o.reviews === "object") Object.keys(o.reviews).forEach(k => {
     const r = o.reviews[k];
-    if (okDate(k) && r && typeof r === "object") n.reviews[k] = { note: str(r.note, 500), mood: [1,2,3].includes(r.mood) ? r.mood : 0, focus: clamp(r.focus, 0, 1440, 0), intent: str(r.intent, 300), wk: !!r.wk };
+    if (okDate(k) && r && typeof r === "object") n.reviews[k] = { note: str(r.note, 500), mood: [1,2,3].includes(r.mood) ? r.mood : 0, focus: clamp(r.focus, 0, 1440, 0), intent: str(r.intent, 300), wk: !!r.wk, emoji: EMO_MOOD[r.emoji] === (r.mood || 0) ? r.emoji : "" };
   });
   n.theme = o.theme === "dark" ? "dark" : "light";
   n.seed = okColor(o.seed) ? o.seed : "#65558F";
@@ -1374,7 +1453,7 @@ function todayHTML(){
       </div>
       <div class="ring-wrap"><svg class="ring" viewBox="0 0 64 64"><circle class="ring-bg" cx="32" cy="32" r="${R}"/><circle class="ring-fg" cx="32" cy="32" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}" transform="rotate(-90 32 32)"/></svg><span class="ring-n">${pct}%</span></div>
     </div>
-    <div class="pc-foot">${loadPill(L)}${L.state === "over" && light.length ? `<button class="btn-mini" data-action="lighten">Reporter ${light.length} tâche${light.length > 1 ? "s" : ""}</button>` : ""}</div>
+    <div class="pc-foot"><button class="mj-pill" data-action="my-day">${I.sun} Ma journée</button>${loadPill(L)}${L.state === "over" && light.length ? `<button class="btn-mini" data-action="lighten">Reporter ${light.length} tâche${light.length > 1 ? "s" : ""}</button>` : ""}</div>
   </div>`;
 
   { const r = S.reviews[curMonday()];
@@ -1669,7 +1748,7 @@ function renderStats(){
       <span class="nm">${esc(a.h.name)}</span><div class="adh-track"><div style="width:${a.pc}%"></div></div><span class="pc">${a.pc}%</span></div>`).join("")}
   </div>` : ""}
   ${notes.length ? `<div class="card ${fa(5)}"><div style="font-weight:700;font-size:.95rem">Ce que je retiens</div>
-    ${notes.map(k => `<div class="note-item ${S.reviews[k].mood === 1 ? "m1" : S.reviews[k].mood === 3 ? "m3" : ""}"><b>${fmtDate(k)} ${MOOD[S.reviews[k].mood] || ""}</b>${esc(S.reviews[k].note)}</div>`).join("")}</div>` : ""}`;
+    ${notes.map(k => `<div class="note-item ${S.reviews[k].mood === 1 ? "m1" : S.reviews[k].mood === 3 ? "m3" : ""}"><b>${fmtDate(k)} ${S.reviews[k].emoji || MOOD[S.reviews[k].mood] || ""}</b>${esc(S.reviews[k].note)}</div>`).join("")}</div>` : ""}`;
 }
 
 /* ================= Render : calendrier ================= */
@@ -2003,42 +2082,206 @@ function openLocked(kind){
     <button class="btn btn-filled" data-c="ok">Compris</button>`);
   sheet.onclick = e => { if (e.target.closest("[data-c]")) closeSheet(); };
 }
+/* ================= Écrans animés plein écran (v1.12) ================= */
+const ST = { el:null, kind:null, n:-1, ox:0, oy:0, h:null, onClose:null };
+const TRANS = ["reveal", "slide", "rise", "zoom"];
+const DL = ["D", "L", "M", "M", "J", "V", "S"];
+const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+function stOpen(kind, total){
+  const old = document.getElementById("story"); if (old) old.remove();
+  const el = document.createElement("div");
+  el.className = "story k-" + kind; el.id = "story"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+  let stars = ""; if (kind === "eve") for (let i = 0; i < 34; i++) stars += `<i class="star" style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 75).toFixed(1)}%;--s:${(Math.random() * 2 + 1).toFixed(1)}px;--d:${(Math.random() * 4).toFixed(1)}s"></i>`;
+  el.innerHTML = `<div class="st-deco"><b class="blob b1"></b><b class="blob b2"></b><b class="blob b3"></b>${stars}</div>
+    <div class="st-top"><div class="st-bar">${total > 1 ? Array.from({ length:total }, () => "<i></i>").join("") : ""}</div><button class="st-x" data-st="close" aria-label="Fermer">✕</button></div>
+    <div class="st-stage"></div>`;
+  document.body.appendChild(el);
+  Object.assign(ST, { el, kind, n:-1, h:null, onClose:null, ox:innerWidth / 2, oy:innerHeight - 90 });
+  el.addEventListener("pointerdown", e => { ST.ox = e.clientX; ST.oy = e.clientY; }, true);
+  el.addEventListener("click", e => {
+    if (e.target.closest('[data-st="close"]')){ stUserClose(); return; }
+    if (ST.h) ST.h(e);
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
+  return el;
+}
+function stShow(n, html, opt){
+  const el = ST.el; if (!el) return null;
+  const stage = el.querySelector(".st-stage"), old = stage.querySelector(".st-page:not(.leaving)");
+  const page = document.createElement("div"); page.className = "st-page";
+  page.innerHTML = `<div class="st-wrap">${html}</div>`;
+  const wrap = page.firstChild;
+  [...wrap.children].forEach((c, i) => { if (c.classList.contains("nostg")) return; c.classList.add("stg"); c.style.setProperty("--i", i); });
+  const same = !!old && n === ST.n, fwd = n >= ST.n;
+  ST.n = n;
+  el.querySelectorAll(".st-bar i").forEach((b, i) => { b.className = i < n ? "done" : i === n ? "on" : ""; });
+  if (same){
+    page.classList.add("still"); const sc = old.scrollTop; stage.replaceChild(page, old); page.scrollTop = sc;
+  } else if (!old){
+    page.classList.add("i-fade"); stage.appendChild(page);
+  } else {
+    const k = fwd ? TRANS[n % TRANS.length] : "back";
+    old.classList.add("leaving", "o-" + k); page.classList.add("i-" + k);
+    if (k === "reveal"){ const r = stage.getBoundingClientRect(); page.style.setProperty("--ox", (ST.ox - r.left) + "px"); page.style.setProperty("--oy", (ST.oy - r.top) + "px"); }
+    stage.appendChild(page);
+    setTimeout(() => old.remove(), 950);
+  }
+  stCount(page, same);
+  return page;
+}
+function stCount(root, still){
+  root.querySelectorAll("[data-count]").forEach(e => {
+    const to = +e.dataset.count || 0, suf = e.dataset.suf || "", dec = +e.dataset.dec || 0;
+    const set = v => { e.textContent = v.toFixed(dec).replace(".", ",") + suf; };
+    if (still || reduceMotion()){ set(to); return; }
+    set(0);
+    setTimeout(() => {
+      const t0 = performance.now(), D = 1000;
+      const step = t => { const k = Math.min(1, (t - t0) / D); set(to * (1 - Math.pow(1 - k, 3))); if (k < 1 && e.isConnected) requestAnimationFrame(step); else set(to); };
+      requestAnimationFrame(step);
+    }, +e.dataset.delay || 600);
+  });
+}
+function stClose(cb){
+  const el = ST.el; if (!el) { if (cb) cb(); return; }
+  ST.el = null; ST.h = null; ST.onClose = null;
+  el.classList.remove("in"); el.classList.add("out");
+  setTimeout(() => { el.remove(); if (cb) cb(); }, 420);
+}
+function stUserClose(){ const f = ST.onClose; stClose(); if (f) f(); }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && ST.el) stUserClose(); });
+const stCur = () => ST.el && ST.el.querySelector(".st-page:not(.leaving)");
+const stFoot = (back, next) => `<div class="st-foot">${back || ""}${next}</div>`;
+const capF = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------- Ma journée ---------- */
+function openMyDay(){
+  const t = today();
+  stOpen("day", 1);
+  const hr = new Date().getHours(), hello = hr < 12 ? "Bonjour" : hr < 18 ? "Bon après-midi" : "Bonsoir", ico = hr < 12 ? "☀️" : hr < 18 ? "🌤️" : "🌙";
+  const nm = ((S.account && S.account.firstName) || S.username || "").toString().trim().split(/\s+/)[0];
+  const list = () => S.tasks.filter(x => !x.done && ((x.due && x.due <= t) || x.focusDate === t)).sort(byTime);
+  const hs = S.habits.filter(h => isSched(h, t));
+  const row = (x, j, pop) => `<div class="st-task${pop ? " pop" : ""}${x.done ? " done" : ""}" data-p="${x.priority || 0}" data-id="${x.id}" style="--j:${Math.min(j, 12)}">
+      <button class="st-ck" data-st="ck" data-id="${x.id}" aria-label="Terminer">${I.check}</button>
+      <div class="tt"><b>${esc(x.title)}</b><small>${[x.time, x.dur ? fmtDur(x.dur) : "", x.due && x.due < t ? "en retard" : ""].filter(Boolean).join(" · ") || "Pour aujourd'hui"}</small></div>${x.focusDate === t ? `<span class="sx">★</span>` : ""}</div>`;
+  const items = list();
+  const stats = () => { const l = S.tasks.filter(x => !x.done && ((x.due && x.due <= t) || x.focusDate === t)), d = l.reduce((a, x) => a + (x.dur || 0), 0); return { n:l.length, d }; };
+  const s0 = stats(), lateAt = (Math.min(items.length, 12) * 0.2 + 0.95).toFixed(2);
+  stShow(0, `
+    <div class="st-kick">${ico} ${esc(capF(fmtLong(t)))}</div>
+    <h1 class="st-h">${hello}${nm ? ", " + esc(nm) : ""}</h1>
+    <div class="st-stats">
+      <div class="st-stat"><b id="mj-n" data-count="${s0.n}">${s0.n}</b><small>tâche${s0.n > 1 ? "s" : ""}</small></div>
+      <div class="st-stat"><b id="mj-d">${s0.d ? fmtDur(s0.d) : "—"}</b><small>prévu</small></div>
+      <div class="st-stat"><b data-count="${hs.length}">${hs.length}</b><small>habitude${hs.length > 1 ? "s" : ""}</small></div></div>
+    <div class="st-lbl">${items.length ? "Au programme" : ""}</div>
+    <div id="mj-list" class="nostg">${items.length ? items.map((x, j) => row(x, j)).join("") : `<p class="st-msg" id="mj-empty">Journée libre ✨<br>Ajoute ce qui compte pour aujourd'hui.</p>`}</div>
+    ${hs.length ? `<div class="st-chips" style="animation-delay:${lateAt}s">${hs.map(h => `<span class="st-chip" style="--c:${h.color}">${habitIcon(h.icon, 14)} ${esc(h.name)}</span>`).join("")}</div>` : ""}
+    <div class="st-add" style="animation-delay:${lateAt}s"><input type="text" id="mj-in" maxlength="200" placeholder="Ajouter pour aujourd'hui…  (ex : Appeler Paul 14h)" autocomplete="off"><button data-st="add" aria-label="Ajouter">+</button></div>
+    <button class="st-btn" data-st="go" style="animation-delay:${(+lateAt + 0.2).toFixed(2)}s">Se lancer 🚀</button>`);
+  const st = document.querySelector("#story");
+  const refresh = () => { const s = stats(); const n = $("#mj-n"), d = $("#mj-d"); if (n){ n.textContent = s.n; n.nextElementSibling.textContent = "tâche" + (s.n > 1 ? "s" : ""); } if (d) d.textContent = s.d ? fmtDur(s.d) : "—"; };
+  const add = () => {
+    const inp = $("#mj-in"); if (!inp) return; const v = inp.value.trim(); if (!v) return;
+    const p = parseQuick(v);
+    const x = { id:uid(), title:p.title, notes:"", groupId:null, goalId:null, priority:p.priority, due:t, time:p.time, dur:p.dur, remind:null, notified:null, repeat:"none", focusDate:null, done:false, subtasks:[], createdAt:t, spawned:null };
+    S.tasks.unshift(x); save(); render();
+    const lst = $("#mj-list"), em = $("#mj-empty"); if (em) em.remove();
+    const lbl = st.querySelector(".st-lbl"); if (lbl && !lbl.textContent) lbl.textContent = "Au programme";
+    lst.insertAdjacentHTML("beforeend", row(x, 0, true)); if (lst.lastElementChild.scrollIntoView) lst.lastElementChild.scrollIntoView({ block:"nearest", behavior:"smooth" });
+    inp.value = ""; refresh(); inp.focus();
+  };
+  ST.h = e => {
+    const el = e.target.closest("[data-st]"); if (!el) return; const a = el.dataset.st;
+    if (a === "add") add();
+    else if (a === "go") stClose(() => { anim = true; render(); toast("C'est parti 🚀"); });
+    else if (a === "ck"){
+      const x = S.tasks.find(y => y.id === el.dataset.id); if (!x) return;
+      setTaskDone(x, !x.done); save(); render();
+      el.closest(".st-task").classList.toggle("done", x.done); refresh();
+    }
+  };
+  const inp = $("#mj-in"); if (inp) inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); add(); } });
+}
+
+/* ---------- Bilan du soir ---------- */
+const DAY_EMO = [["😣", 1, "Très dure"], ["😕", 1, "Dure"], ["😐", 2, "Moyenne"], ["🙂", 3, "Bonne"], ["🤩", 3, "Superbe"]];
 function openEvening(){
   if (!eveningOpen()){ openLocked("evening"); return; }
   const t = today(), rv = S.reviews[t] || { note:"", mood:0 };
-  let note = rv.note, mood = rv.mood;
-  const build = keep => {
-    const done = S.tasks.filter(x => x.done && x.doneAt === t);
-    const left = S.tasks.filter(x => !x.done && x.due && x.due <= t).sort(byDue);
-    const hs = S.habits.filter(h => isSched(h, t)), hd = hs.filter(h => h.days[t]).length;
-    openSheet(`
-      <div class="handle"></div>
-      <h2>Bilan du soir</h2>
-      <div class="stat-grid" style="margin-bottom:16px">
-        <div class="stat-box"><div class="n">${done.length}</div><div class="l">Tâches terminées</div></div>
-        <div class="stat-box"><div class="n">${hs.length ? hd + "/" + hs.length : "—"}</div><div class="l">Habitudes</div></div>
-      </div>
-      ${left.length ? `<div class="field"><label>RESTE À REPLANIFIER (${left.length})</label>
-        ${left.slice(0, 12).map(x => `<div class="ev-row"><span>${esc(x.title)}</span><button class="btn-mini tonal" data-ev="tomorrow" data-id="${x.id}">Demain</button></div>`).join("")}
-        <button class="btn btn-tonal btn-sm" style="margin-top:10px" data-ev="all">Tout reporter à demain</button></div>` :
-        `<p style="font-size:.9rem;color:var(--on-surface-variant);margin:0 0 16px">Rien en suspens, tu peux dormir tranquille 🌙</p>`}
-      <div class="field"><label>COMMENT S'EST PASSÉE TA JOURNÉE ?</label><div class="mood">
-        ${[[1,"😕","Dure"],[2,"😐","Moyenne"],[3,"🙂","Bonne"]].map(([v, e, l]) => `<button data-ev="mood" data-id="${v}" class="${mood === v ? "on" : ""}">${e}<small>${l}</small></button>`).join("")}</div></div>
-      <div class="field"><label>UNE CHOSE À RETENIR POUR DEMAIN</label><textarea id="ev-note" placeholder="Ce qui a bien marché, ce que je change…">${esc(note)}</textarea></div>
-      <button class="btn btn-tonal" data-ev="tomorrow-focus">${I.star} Choisir mes essentielles de demain</button>
-      <button class="btn btn-filled" data-ev="save">Enregistrer le bilan</button>
-    `, keep);
-    sheet.onclick = e => {
-      const el = e.target.closest("[data-ev]"); if (!el) return;
-      const a = el.dataset.ev, ta = $("#ev-note"); if (ta) note = ta.value;
-      if (a === "mood"){ mood = +el.dataset.id; build(true); }
-      else if (a === "tomorrow"){ const x = S.tasks.find(y => y.id === el.dataset.id); if (x){ x.due = addDays(t, 1); x.notified = null; if (x.focusDate === t) x.focusDate = null; } save(); build(true); render(); }
-      else if (a === "all"){ left.forEach(x => { x.due = addDays(t, 1); x.notified = null; if (x.focusDate === t) x.focusDate = null; }); save(); build(true); render(); toast("Reporté à demain ✅"); }
-      else if (a === "tomorrow-focus"){ setRv(t, { note:note.trim().slice(0, 500), mood }); save(); openFocusPicker(addDays(t, 1)); }
-      else if (a === "save"){ setRv(t, { note:note.trim().slice(0, 500), mood }); closeSheet(); render(); toast("Bilan enregistré 🌙"); }
-    };
+  const EV = { note:rv.note || "", emoji:rv.emoji || ({ 1:"😕", 2:"😐", 3:"🙂" }[rv.mood] || "") };
+  const D = () => {
+    const done = S.tasks.filter(x => x.done && x.doneAt === t), left = S.tasks.filter(x => !x.done && x.due && x.due <= t).sort(byDue);
+    const hs = S.habits.filter(h => isSched(h, t)), hd = hs.filter(h => h.days[t]);
+    return { done, left, hs, hd, foc:(S.reviews[t] && S.reviews[t].focus) || 0 };
   };
-  build(false);
+  const d0 = D();
+  const keys = ["intro", "tasks"]; if (d0.hs.length) keys.push("habits"); keys.push("week"); if (d0.left.length) keys.push("left"); keys.push("final");
+  stOpen("eve", keys.length);
+  const next = (lbl, a) => `<button class="st-btn" data-st="${a || "next"}">${lbl || "Suivant"}</button>`;
+  const back = `<button class="st-btn ghost" data-st="back">Retour</button>`;
+  const pages = {
+    intro: () => `<div class="st-hero">🌙</div><h1 class="st-h" style="text-align:center">Ton bilan du jour</h1>
+      <p class="st-sub" style="text-align:center">${esc(capF(fmtLong(t)))}<br>Deux minutes pour regarder cette journée, sans te juger.</p>${next("Commencer", "next")}`,
+    tasks: () => { const d = D(), tot = d.done.length + d.left.length, pct = tot ? Math.round(d.done.length / tot * 100) : 0, C = 2 * Math.PI * 50;
+      const msg = !tot ? "Pas de tâche prévue aujourd'hui : une journée légère." : pct === 100 ? "Journée parfaite 🎉" : pct >= 60 ? "Belle journée, tu as bien avancé 👏" : d.done.length ? "Chaque pas compte 🌱" : "Rien de terminé aujourd'hui, ça arrive. Demain est une page blanche.";
+      return `<h2>Tes tâches</h2>
+      <div class="st-ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" cx="60" cy="60" r="50" style="--c:${C.toFixed(1)}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}"/></svg>
+        <div class="mid"><b data-count="${pct}" data-suf="%">${pct}%</b><small>${d.done.length} sur ${tot}</small></div></div>
+      <div class="st-stats"><div class="st-stat"><b data-count="${d.done.length}">${d.done.length}</b><small>terminées</small></div><div class="st-stat"><b data-count="${d.left.length}">${d.left.length}</b><small>restantes</small></div><div class="st-stat"><b>${d.foc ? fmtDur(d.foc) : "—"}</b><small>concentration</small></div></div>
+      <p class="st-msg">${msg}</p>
+      ${d.done.slice(0, 4).map(x => `<div class="st-li"><i>✓</i><span>${esc(x.title)}</span></div>`).join("")}
+      ${stFoot(back, next())}`; },
+    habits: () => { const d = D(), pct = d.hs.length ? Math.round(d.hd.length / d.hs.length * 100) : 0;
+      return `<h2>Tes habitudes</h2><p class="st-sub"><b data-count="${d.hd.length}">${d.hd.length}</b> sur ${d.hs.length} faites aujourd'hui</p>
+      <div class="st-hgrid">${d.hs.slice(0, 12).map((h, j) => { const s = streakOf(h); return `<div class="st-hb ${h.days[t] ? "on" : ""}" style="--c:${h.color};--j:${j}"><span class="bb">${habitIcon(h.icon, 28)}</span>${esc(h.name)}${s > 1 ? `<em>🔥 ${s} jours</em>` : ""}</div>`; }).join("")}</div>
+      <div class="st-track"><i style="--w:${pct}%"></i></div>
+      <p class="st-msg">${pct === 100 ? "Toutes tes habitudes, bravo 🌟" : pct >= 50 ? "Tu tiens ton rythme 💪" : "Une petite habitude demain suffit pour relancer 🌱"}</p>${stFoot(back, next())}`; },
+    week: () => { const days = last7(), cnt = days.map(x => S.tasks.filter(y => y.done && y.doneAt === x).length), max = Math.max(1, ...cnt);
+      const prev = cnt.slice(0, 6), avg = prev.reduce((a, b) => a + b, 0) / 6, today_ = cnt[6], diff = today_ - avg;
+      const foc = days.reduce((a, x) => a + ((S.reviews[x] && S.reviews[x].focus) || 0), 0);
+      return `<h2>Ta semaine</h2><p class="st-sub">Tâches terminées sur 7 jours</p>
+      <div class="st-chart">${days.map((x, j) => `<div class="st-col ${x === t ? "today" : ""}"><em>${cnt[j]}</em><div class="cb"><i style="--h:${Math.round(cnt[j] / max * 100)}%;--j:${j}"></i></div><span>${DL[dow(x)]}</span></div>`).join("")}</div>
+      <div class="st-card"><b>Aujourd'hui : ${today_}</b> · moyenne des 6 jours précédents : ${avg.toFixed(1).replace(".", ",")}<br>${diff > 0.4 ? "Tu es au-dessus de ton rythme 🚀" : diff < -0.4 ? "Un peu en dessous de ton rythme : rien de grave 🌿" : "Pile dans ton rythme 👌"}${foc ? `<br>Concentration cette semaine : ${fmtDur(foc)}` : ""}</div>
+      ${stFoot(back, next())}`; },
+    left: () => { const d = D();
+      return `<h2>${d.left.length ? "Ce qui reste" : "Tout est rangé ✨"}</h2>${d.left.length ? `<p class="st-sub">${d.left.length} tâche${d.left.length > 1 ? "s" : ""} à replanifier. Rien ne se perd.</p>
+      ${d.left.slice(0, 10).map(x => `<div class="rt-row"><div class="nm">${esc(x.title)}<small>${x.due < t ? "en retard" : "prévue aujourd'hui"}</small></div><button class="btn-mini tonal" data-st="tomorrow" data-id="${x.id}">Demain</button></div>`).join("")}
+      ${d.left.length > 10 ? `<p class="st-sub">+ ${d.left.length - 10} autres</p>` : ""}
+      <button class="st-btn ghost" data-st="all">Tout reporter à demain</button>` : `<p class="st-msg">Plus rien en suspens, tu peux dormir tranquille 🌙</p>`}
+      ${stFoot(back, next())}`; },
+    final: () => `<h2>Et ta journée, en un emoji ?</h2>
+      <div class="st-emo">${DAY_EMO.map(([e], j) => `<button data-st="emo" data-id="${e}" style="--j:${j}" class="${EV.emoji === e ? "on" : ""}" aria-label="${e}">${e}</button>`).join("")}</div>
+      <div class="st-emo-l" id="ev-el">${(DAY_EMO.find(x => x[0] === EV.emoji) || [])[2] || "Choisis celui qui te ressemble"}</div>
+      <textarea id="ev-note" maxlength="500" placeholder="Une chose à retenir pour demain…">${esc(EV.note)}</textarea>
+      <button class="st-btn" data-st="save">Enregistrer le bilan 🌙</button>
+      <button class="st-btn ghost" data-st="focus">${I.star} Choisir mes essentielles de demain</button>
+      ${stFoot(back, "")}`
+  };
+  let i = 0;
+  const go = (n, same) => { i = n; const pg = stShow(n, pages[keys[n]](), same); const ta = pg && pg.querySelector("#ev-note"); if (ta) ta.addEventListener("input", e => { EV.note = e.target.value; }); };
+  const commit = () => {
+    const m = (DAY_EMO.find(x => x[0] === EV.emoji) || [])[1] || 0, note = EV.note.trim().slice(0, 500);
+    setRv(t, { note, mood:m, emoji:EV.emoji }); save();
+  };
+  ST.h = e => {
+    const el = e.target.closest("[data-st]"); if (!el) return; const a = el.dataset.st;
+    if (a === "next") go(Math.min(i + 1, keys.length - 1));
+    else if (a === "back") go(Math.max(i - 1, 0));
+    else if (a === "tomorrow"){ const x = S.tasks.find(y => y.id === el.dataset.id); if (x){ x.due = addDays(t, 1); x.notified = null; if (x.focusDate === t) x.focusDate = null; } save(); render(); go(i, true); }
+    else if (a === "all"){ D().left.forEach(x => { x.due = addDays(t, 1); x.notified = null; if (x.focusDate === t) x.focusDate = null; }); save(); render(); go(i, true); toast("Reporté à demain ✅"); }
+    else if (a === "emo"){
+      EV.emoji = el.dataset.id; const cp = stCur(); cp.querySelectorAll(".st-emo button").forEach(b => b.classList.toggle("on", b === el));
+      const l = cp.querySelector("#ev-el"); if (l) l.textContent = (DAY_EMO.find(x => x[0] === EV.emoji) || [])[2] || "";
+    }
+    else if (a === "save"){
+      if (!EV.emoji && !EV.note.trim()){ toast("Choisis un emoji ou écris une note ✏️"); return; }
+      commit(); stClose(() => { render(); toast("Bilan enregistré 🌙"); });
+    }
+    else if (a === "focus"){ commit(); stClose(() => { render(); openFocusPicker(addDays(t, 1)); }); }
+  };
+  go(0);
 }
 
 /* ---------- Détail d'un objectif personnel ---------- */
@@ -2767,13 +3010,15 @@ let RT = null;
 function openRitual(step){
   if (!RT && !ritualOpen()){ openLocked("ritual"); return; }
   const ws = weekStart();
-  if (!RT) RT = { step:0, snap:null, intent:(S.reviews[ws] && S.reviews[ws].intent) || "", pick:new Set(S.tasks.filter(x => !x.done && x.focusDate === ws).map(x => x.id)) };
+  if (!RT) RT = { step:-1, snap:null, intent:(S.reviews[ws] && S.reviews[ws].intent) || "", pick:new Set(S.tasks.filter(x => !x.done && x.focusDate === ws).map(x => x.id)) };
   if (step != null) RT.step = step;
   const days = []; for (let i = 0; i < 7; i++) days.push(addDays(ws, i));
   const t = today(), wd = last7(), n = RT.step;
-  const dots = `<div class="rt-dots">${[0, 1, 2, 3].map(i => `<i class="${i === n ? "on" : ""}"></i>`).join("")}</div>`;
   let body = "";
-  if (n === 0){
+  if (n < 0){
+    body = `<div class="st-hero">🌿</div><h1 class="st-h" style="text-align:center">C'est dimanche : on prépare ta semaine</h1>
+      <p class="st-sub" style="text-align:center">Quatre étapes, environ cinq minutes : regarder en arrière, ranger le retard, équilibrer les jours, choisir ton cap.</p>`;
+  } else if (n === 0){
     const done = S.tasks.filter(x => x.done && x.doneAt >= wd[0]).length;
     const planned = S.tasks.filter(x => x.due && x.due >= wd[0] && x.due <= t);
     const kept = planned.length ? Math.round(planned.filter(x => x.done).length / planned.length * 100) + "%" : "—";
@@ -2812,11 +3057,12 @@ function openRitual(step){
         ${wk.length ? wk.slice(0, 20).map(x => `<button class="pick-row ${RT.pick.has(x.id) ? "on" : ""}" data-rt="pick" data-id="${x.id}"><span class="scheck">${I.check}</span><span class="pt">${esc(x.title)}</span><span class="pm">${x.dur ? fmtDur(x.dur) : ""}</span></button>`).join("") :
           `<p class="rt-lead" style="margin:0">Aucune tâche ce jour-là : tu pourras choisir plus tard.</p>`}</div>`;
   }
-  openSheet(`<div class="handle"></div>${dots}${body}
-    <div class="rt-nav">${n > 0 ? `<button class="btn btn-tonal" data-rt="back">Retour</button>` : ""}
-      <button class="btn btn-filled" data-rt="${n === 3 ? "finish" : "next"}">${n === 3 ? "Terminer" : "Suivant"}</button></div>`, true);
+  if (!ST.el || ST.kind !== "week"){ stOpen("week", 5); ST.onClose = () => { RT = null; }; }
+  stShow(n + 1, `${body}
+    <div class="rt-nav">${n >= 0 ? `<button class="btn btn-tonal" data-rt="back">Retour</button>` : ""}
+      <button class="btn btn-filled" data-rt="${n === 3 ? "finish" : "next"}">${n < 0 ? "Commencer" : n === 3 ? "Terminer" : "Suivant"}</button></div>`);
   const ta = $("#rt-int"); if (ta) ta.addEventListener("input", e => { RT.intent = e.target.value.slice(0, 300); });
-  sheet.onclick = e => {
+  ST.h = e => {
     const el = e.target.closest("[data-rt]"); if (!el) return;
     const a = el.dataset.rt, id = el.dataset.id, x = id && S.tasks.find(y => y.id === id);
     if (a === "next"){ RT.step++; openRitual(); }
@@ -2841,7 +3087,7 @@ function openRitual(step){
       const r = RT; RT = null;
       S.tasks.forEach(y => { if (!y.done && y.focusDate === ws && !r.pick.has(y.id)) y.focusDate = null; if (r.pick.has(y.id) && !y.done) y.focusDate = ws; });
       setRv(ws, { intent:r.intent.trim().slice(0, 300), wk:true });
-      closeSheet(); anim = true; render(); toast("Semaine prête 🌿 Bonne route !");
+      stClose(() => { anim = true; render(); toast("Semaine prête 🌿 Bonne route !"); });
     }
   };
 }
@@ -3226,8 +3472,12 @@ if (typeof window !== "undefined" && window.visualViewport){
 }
 
 /* ================= Version, nouveautés, à propos ================= */
-const APP_VERSION = "1.11";
+const APP_VERSION = "1.12";
 const NEWS = [
+  { v:"1.12", title:"Des écrans qui prennent vie", items:[
+    [I.sun, "Ma journée", "Un nouveau bouton ouvre un grand écran animé : tes tâches du jour apparaissent une à une, tu peux en ajouter pour aujourd'hui, puis « Se lancer »."],
+    [I.moon, "Un bilan du soir en plusieurs pages", "Tes tâches, tes habitudes et ta semaine en schémas animés, puis ton emoji du jour et une note."],
+    [I.wand, "Rituel du dimanche animé", "Même contenu, mais en plein écran, avec une transition différente à chaque page."] ] },
   { v:"1.11", title:"Bilan, agenda, habitudes : design revu", items:[
     [I.stats, "Un Bilan bien structuré", "Sur PC, chaque bloc a sa place : deux cartes par ligne, la comparaison de semaine en pleine largeur, plus aucun bloc écrasé ni décalé."],
     [I.cal, "Un agenda compact sur PC", "Le calendrier reste petit et lisible à gauche, et les tâches du jour sélectionné s'affichent à droite, comme dans une vraie app d'agenda."],
@@ -3853,7 +4103,7 @@ function putLocal(t, ent){
     if (okTime(ent.streakTime)) S.streakTime = ent.streakTime; if (okTime(ent.sundayTime)) S.sundayTime = ent.sundayTime;
     return;
   }
-  if (t === "reviews"){ S.reviews[ent.day] = { note:ent.note, mood:ent.mood, focus:ent.focus || 0, intent:ent.intent || "", wk:!!ent.wk }; return; }
+  if (t === "reviews"){ { const pe = (S.reviews[ent.day] || {}).emoji; S.reviews[ent.day] = { note:ent.note, mood:ent.mood, focus:ent.focus || 0, intent:ent.intent || "", wk:!!ent.wk, emoji:EMO_MOOD[pe] === ent.mood ? pe : "" }; } return; }
   const a = S[t], i = a.findIndex(x => x.id === ent.id);
   if (i >= 0) a[i] = ent; else a.push(ent);
 }
@@ -4467,6 +4717,7 @@ document.addEventListener("click", e => {
   else if (a === "lighten") openSnooze(suggestLighten());
   else if (a === "pick-focus") openFocusPicker();
   else if (a === "review") openEvening();
+  else if (a === "my-day") openMyDay();
   else if (a === "toggle-inbox"){ inboxOpen = !inboxOpen; render(); }
   else if (a === "show-old-done"){ showOldDone = !showOldDone; render(); }
   else if (a === "quick-add") quickAdd();

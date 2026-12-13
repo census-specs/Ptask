@@ -15,6 +15,7 @@ Ptask est une PWA en JavaScript pur (un seul `index.html`, aucune étape de buil
 - **Notifications push** (Web Push) pour les rappels et la fin des sessions de concentration.
 - **Hors ligne d'abord** : tout fonctionne sans réseau, la synchronisation se fait ensuite.
 - **Tout est relié** : tes tâches partagées apparaissent dans les listes, et un objectif (personnel ou partagé) ouvre ses tâches pour les terminer ou les valider.
+- **Écrans animés (v1.12)** : « Ma journée » (tâches qui apparaissent une à une, ajout rapide, « Se lancer »), bilan du soir en pages schématisées avec emoji du jour, rituel du dimanche en plein écran, chaque page avec sa propre transition.
 - **Moments réservés** : le bilan du soir (dès 18 h) et le rituel du dimanche restent grisés, avec un message, tant que ce n'est pas le moment.
 - Mode clair et sombre, écran « Nouveautés » à chaque mise à jour.
 
